@@ -37,7 +37,7 @@ export function leave() {
 let draft = null // 저장하기 전의 편지. 질문을 보내거나 다른 탭에 갔다 와도 남는다
 const NAV = [
   ['home', '홈', 'M4 11 12 4l8 7v9H4z'],
-  ['care', '챙길 사람', 'M3 6h18v13H3zM3 7l9 7 9-7'],
+  ['care', '나의 공주', 'M3 6h18v13H3zM3 7l9 7 9-7'],
   ['note', '추리노트', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21'],
   ['me', '내 정보', 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-5 4-6 8-6s8 1 8 6'],
 ]
@@ -92,11 +92,11 @@ const VIEWS = {
     const top = `<h2>${call(m.name)} 님${m.nick ? ` <small class="rn">${esc(m.name)}</small>` : ''}</h2><div class="dday"><strong${dday(m.today, m.days.reveal).length > 4 ? ' class="long"' : ''}>${dday(m.today, m.days.reveal)}</strong><span>정체 공개<br>${dayw(m.days.reveal)}</span></div>`
     if (closed) return `${top}<button class="slip big snowy" data-go="album"><span><b>EDP 추억 모음</b>기억력 조사 결과와 옛날 사진</span>${arrow}</button><button class="slip big" data-go="reveal"><span><b>내 마니또는 누구였을까</b>한 명씩 봉투를 열어요</span>${arrow}</button>${more(m)}`
     if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]], survey, pic])}
-<h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>${more(m)}`
+<h3>나의 공주는 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>${more(m)}`
     const max = m.votes[0]?.n ?? 1
     return `${top}${todo([
-      ['care', '챙길 사람', !m.opened ? '봉투가 도착했어요' : m.newAnswers ? `답장 ${m.newAnswers}개 도착` : '확인했어요', !m.opened || m.newAnswers > 0],
-      ...(m.opened ? [['report', '마니띠 관찰 일지', `${m.report} / 5`, m.report < 5], ['letter', '챙길 사람에게 편지', m.letter ? '저장했어요' : '1월 9일에 전해져요', !m.letter]] : []),
+      ['care', '나의 공주', !m.opened ? '봉투가 도착했어요' : m.newAnswers ? `답장 ${m.newAnswers}개 도착` : '확인했어요', !m.opened || m.newAnswers > 0],
+      ...(m.opened ? [['report', '공주 관찰 일지', `${m.report} / 5`, m.report < 5], ['letter', '공주에게 편지', m.letter ? '저장했어요' : '1월 9일에 전해져요', !m.letter]] : []),
       ...(m.toAnswer ? [['note', '발신인 불명의 질문', `답장 ${m.toAnswer}개 남았어요`, true]] : []),
       ['note', '추리노트', m.guess ? '저장했어요' : m.hintsHere ? `힌트 ${m.hintsHere}개 도착` : `첫 힌트는 ${day(m.days.hints[0])}`, m.hintsHere > 0 && !m.guess],
       hints, survey, pic])}
@@ -106,21 +106,21 @@ const VIEWS = {
   care: [(d) => {
     const m = S.me
     if (m.phase === 'READY') return `<h2>아직 정해지지<br>않았어요</h2><p class="sub">모두 위시를 쓰고 나면 여기에 봉투가 도착해요</p><div style="margin-top:28px">${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]]])}</div><p class="note">${m.count.all}명 중 ${m.count.wish}명이 위시를 썼어요.</p>`
-    if (!m.opened) return `<h2>챙길 사람이<br>정해졌어요</h2><p class="sub">주변에 보는 사람이 없는지 확인하세요</p>${sealed('EDP 스티커를 꾹 누르세요')}`
+    if (!m.opened) return `<h2>나의 공주가<br>정해졌어요</h2><p class="sub">주변에 보는 사람이 없는지 확인하세요</p>${sealed('EDP 스티커를 꾹 누르세요')}`
     if (!d) return null
     const left = d.max - d.asks.length
-    return `<h2>내가 챙길 사람</h2><p class="sub">들키지 않게 몰래 챙겨주세요</p><div class="slip air snowy" style="margin-top:18px"><div class="who"><i>TO.</i><button id="peek" aria-label="누르고 있으면 이름이 보여요" style="${fit(d.name, 38, 230)}">${full(d.name)}</button></div></div>
+    return `<h2>나의 공주</h2><p class="sub">들키지 않게 몰래 챙겨주세요</p><div class="slip air snowy" style="margin-top:18px"><div class="who"><i>TO.</i><button id="peek" aria-label="누르고 있으면 이름이 보여요" style="${fit(d.name, 38, 230)}">${full(d.name)}</button></div></div>
 <h3>EDP 위시 신청서</h3><div class="slip"><dl>${m.ask.wish.map((q, i) => `<dt>${q.label}</dt><dd>${rich(d.wish?.[i] || '없음')}</dd>`).join('')}</dl></div>
 <h3>익명으로 물어보기</h3><div class="slip">${d.asks.map((q) => `<div class="qa"><p><b>${esc(q.body)}</b></p><p>${q.answer ? esc(q.answer) : d.canAsk ? '답장을 기다리고 있어요' : '답장이 없었어요'}</p></div>`).join('')}
 ${!d.canAsk ? (d.asks.length ? '' : '<p class="empty">질문을 보낼 수 있는 기간이 끝났어요</p>') : left > 0 ? `<div class="qa"><div class="chips">${['사이즈가 어떻게 돼요?', '이미 갖고 있는 건 뭐예요?', '무슨 색을 좋아해요?'].filter((q) => !d.asks.some((a) => a.body === q)).map((q) => `<button data-ask="${q}">${q}</button>`).join('')}</div><textarea id="draft" rows="2" maxlength="100" aria-label="질문 쓰기" placeholder="직접 써도 돼요"></textarea><div class="end"><span>${left}번 더 물어볼 수 있어요</span><button class="mini" id="send">보내기</button></div></div>` : '<p class="end">질문 3개를 모두 썼어요</p>'}</div>
-<h3 id="reportbox">마니띠 관찰 일지</h3>${sheet(d.report)}${m.phase === 'REVEAL' ? (filled(d.report) ? '' : '<div class="slip"><p class="empty">관찰 일지를 안 썼어요</p></div>') : `<div class="slip" style="margin-top:12px"><p class="empty">온라인으로라도 열심히 관찰해서 키워드 3개와 이유, 닮은 영화와 노래를 적어주세요. 1월 9일에 봉투를 열기 직전, 모두에게 먼저 보여요.</p><button class="mini" id="rgo" style="margin-top:14px">${filled(d.report) ? '이어 쓰기' : '관찰 일지 쓰기'}</button></div>`}
-<h3 id="letterbox">챙길 사람에게 편지</h3><div class="slip">${m.phase === 'REVEAL' ? `<p class="empty keep">${d.letter ? rich(d.letter) : '편지를 안 썼어요'}</p>` : `<textarea id="letter" rows="6" maxlength="500" aria-label="편지 쓰기" placeholder="왜 이 선물을 골랐는지, 전하고 싶은 말을 적어주세요">${esc(draft ?? d.letter ?? '')}</textarea><button class="mini" id="lsave" style="margin-top:16px">편지 저장</button>`}</div>
+<h3 id="reportbox">공주 관찰 일지</h3>${sheet(d.report)}${m.phase === 'REVEAL' ? (filled(d.report) ? '' : '<div class="slip"><p class="empty">관찰 일지를 안 썼어요</p></div>') : `<div class="slip" style="margin-top:12px"><p class="empty">온라인으로라도 열심히 관찰해서 키워드 3개와 이유, 닮은 영화와 노래를 적어주세요. 1월 9일에 봉투를 열기 직전, 모두에게 먼저 보여요.</p><button class="mini" id="rgo" style="margin-top:14px">${filled(d.report) ? '이어 쓰기' : '관찰 일지 쓰기'}</button></div>`}
+<h3 id="letterbox">공주에게 편지</h3><div class="slip">${m.phase === 'REVEAL' ? `<p class="empty keep">${d.letter ? rich(d.letter) : '편지를 안 썼어요'}</p>` : `<textarea id="letter" rows="6" maxlength="500" aria-label="편지 쓰기" placeholder="왜 이 선물을 골랐는지, 전하고 싶은 말을 적어주세요">${esc(draft ?? d.letter ?? '')}</textarea><button class="mini" id="lsave" style="margin-top:16px">편지 저장</button>`}</div>
 ${m.phase === 'REVEAL' ? '' : '<p class="note">1월 9일 정체 공개 때 내 이름과 함께 모두에게 보여요. 그전까지는 나만 볼 수 있고, 몇 번이든 고칠 수 있어요.</p>'}`
   }, (d) => {
     bindGo()
     if ($('seal')) bindSeal(async () => {
       const d = await api('/care/open', 'POST')
-      return `<span>당신이 챙길 사람</span><b style="${fit(d.name, 44, 290)}">${full(d.name)}</b>`
+      return `<span>당신의 공주</span><b style="${fit(d.name, 44, 290)}">${full(d.name)}</b>`
     }, (el) => { S.me.opened = true; el.innerHTML = '<button class="go" id="seen">위시 보러 가기</button>'; $('seen').onclick = () => tab('care') })
     const p = $('peek')
     if (p) {
@@ -153,7 +153,7 @@ ${m.phase === 'REVEAL' ? '' : '<p class="note">1월 9일 정체 공개 때 내 �
     return `<h2>이 편지,<br>누가 보냈을까?</h2><h3>도착한 힌트</h3>
 ${d.hints.map((h, i) => `<div class="slip hint${h.open && h.text ? '' : ' yet'}"><strong>HINT<small>${i + 1}</small></strong><span>${h.open && h.text ? esc(h.text) : h.open ? '아직 쓰고 있나 봐요' : dayw(h.day) + '에 도착해요'}</span></div>`).join('')}
 ${d.asks.length ? `<h3>발신인 불명의 질문</h3><div class="slip">${d.asks.map((q) => `<div class="qa"><b>${esc(q.body)}</b>${q.answer ? `<p style="margin-top:6px">${esc(q.answer)}</p>` : `<textarea rows="1" maxlength="100" aria-label="답장 쓰기" placeholder="답장 쓰기" id="a${q.id}"></textarea><div class="end"><span>누가 물었는지는 비밀</span><button class="mini" data-answer="${q.id}">답장하기</button></div>`}</div>`).join('')}</div>` : ''}
-${m.phase === 'READY' ? '<p class="note">챙길 사람이 정해지면 추리를 시작할 수 있어요.</p>' : `<h3>내 마니또는 이 사람!</h3><div class="sus">${others().map((p) => `<button data-sus="${p.id}" aria-pressed="${g.suspect === p.id}"${open ? '' : ' disabled'}><span><small>No.${p.no}</small><b style="${fit(p.name, 19, 160)}">${full(p.name)}</b></span><u>너지?</u></button>`).join('')}</div>
+${m.phase === 'READY' ? '<p class="note">나의 공주가 정해지면 추리를 시작할 수 있어요.</p>' : `<h3>내 마니또는 이 사람!</h3><div class="sus">${others().map((p) => `<button data-sus="${p.id}" aria-pressed="${g.suspect === p.id}"${open ? '' : ' disabled'}><span><small>No.${p.no}</small><b style="${fit(p.name, 19, 160)}">${full(p.name)}</b></span><u>너지?</u></button>`).join('')}</div>
 <h3>얼마나 확신해요?</h3><div class="slip"><div class="conf"><span id="feel">${feel(g.conf)}</span><output id="cv">${g.conf}%</output></div><input type="range" id="conf" min="0" max="100" step="5" value="${g.conf}" aria-label="확신도"${open ? '' : ' disabled'}>
 <textarea id="why" rows="2" maxlength="100" aria-label="지목한 이유" placeholder="왜 그렇게 생각했어요?"${open ? '' : ' disabled'}>${esc(g.why)}</textarea><textarea id="to" rows="2" maxlength="100" aria-label="내 마니또에게 한마디" placeholder="내 마니또에게 한마디"${open ? '' : ' disabled'}>${esc(g.to)}</textarea></div>
 ${open ? `<button class="go" id="save" style="margin-top:16px">추리노트 저장</button><p class="note">1월 9일 전까지 몇 번이든 바꿀 수 있어요. 고른 사람은 현황판에 표 수로만 보여요.</p>` : '<p class="note">추리노트가 잠겼어요.</p>'}`}`
@@ -190,7 +190,7 @@ ${m.phase === 'READY' ? '' : `<h3 id="hintbox">나에 대한 힌트 쓰기</h3><
       const lock = over || (d <= m.today && !!m.hints[i])
       return `<label style="display:block;margin-top:${i ? 18 : 0}px"><b>힌트 ${i + 1}</b> · ${lock ? '이미 열렸어요' : d <= m.today ? '쓰면 바로 열려요' : day(d) + '에 열려요'}<input type="text" id="h${i}" maxlength="80" value="${esc(m.hints[i])}" placeholder="${['가벼운 것부터', '조금 더 가까이', '거의 정답!'][i]}"${lock ? ' disabled' : ''}></label>`
     }).join('')}${over ? '' : '<button class="mini" id="hsave" style="margin-top:18px">힌트 저장</button>'}</div>
-<p class="note">힌트는 내가 챙기는 사람에게 이름 없이 보여요. 열린 뒤에는 고칠 수 없어요.</p>`}<button class="plain" id="out">나가기</button>`
+<p class="note">힌트는 나의 공주에게 이름 없이 보여요. 열린 뒤에는 고칠 수 없어요.</p>`}<button class="plain" id="out">나가기</button>`
   }, () => {
     bindGo()
     $('nsave').onclick = (e) => run(e.currentTarget, async () => {

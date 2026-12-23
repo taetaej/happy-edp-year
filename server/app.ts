@@ -160,7 +160,7 @@ app.put('/me/wish', async (c) => {
 app.put('/me/hints', async (c) => {
   const me = c.get('me')
   const phase = await getPhase()
-  if (phase === 'READY') return bad(c, '힌트는 챙길 사람이 정해진 뒤에 쓸 수 있어요', 409)
+  if (phase === 'READY') return bad(c, '힌트는 나의 공주가 정해진 뒤에 쓸 수 있어요', 409)
   if (phase === 'REVEAL') return bad(c, '이제 고칠 수 없어요', 409)
   const { hints } = await body(c)
   const old = (await players()).find((p) => p.id === me.id)!.hints

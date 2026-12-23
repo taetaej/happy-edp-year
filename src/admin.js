@@ -8,7 +8,7 @@ export async function admin() {
   try { d = await api('/admin') } catch (e) { return toast(e.message) }
   const n = d.people.filter((p) => p.wish).length
   const step = {
-    READY: `<h3>1. 챙길 사람 배정</h3><div class="slip"><p class="empty">위시를 쓴 사람 ${d.people.length}명 중 <b>${n}명</b>. 모두 쓰면 누를 수 있어요.</p><button class="go" id="act" style="margin-top:14px"${d.ready ? '' : ' disabled'}>배정 시작</button></div>`,
+    READY: `<h3>1. 공주 배정</h3><div class="slip"><p class="empty">위시를 쓴 사람 ${d.people.length}명 중 <b>${n}명</b>. 모두 쓰면 누를 수 있어요.</p><button class="go" id="act" style="margin-top:14px"${d.ready ? '' : ' disabled'}>배정 시작</button></div>`,
     ACTIVE: `<h3>2. 정체 공개</h3><div class="slip"><p class="empty">누르면 추리노트가 잠기고, 모두의 화면에 추억 모음과 정체 공개가 열려요.</p><button class="go" id="rev" style="margin-top:14px">공개 시작</button></div>`,
     REVEAL: `<h3>공개 중</h3><div class="slip"><p class="empty">모두의 홈에 추억 모음과 정체 공개가 열려 있어요.</p></div>`,
   }[d.phase]
