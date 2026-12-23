@@ -86,7 +86,7 @@ const VIEWS = {
     const hints = ['hints', '나에 대한 힌트', `${hintN} / 3`, hintN < 3]
     const top = `<h2>${esc(m.name)} 님</h2><div class="dday"><strong${dday(m.today, m.days.reveal).length > 4 ? ' class="long"' : ''}>${dday(m.today, m.days.reveal)}</strong><span>정체 공개<br>${dayw(m.days.reveal)}</span></div>`
     if (closed) return `${top}<button class="slip big snowy" data-go="album"><span><b>EDP 추억 모음</b>기억력 조사 결과와 옛날 사진</span>${arrow}</button><button class="slip big" data-go="reveal"><span><b>내 마니또는 누구였을까</b>한 명씩 봉투를 열어요</span>${arrow}</button>`
-    if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]], survey, pic, hints])}
+    if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]], survey, pic])}
 <h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>`
     const max = m.votes[0]?.n ?? 1
     return `${top}${todo([
@@ -166,11 +166,11 @@ ${open ? `<button class="go" id="save" style="margin-top:16px">추리노트 저�
     const m = S.me, over = m.phase === 'REVEAL'
     return `<h2>내 정보</h2>${m.admin ? `<button class="slip big" data-go="admin"><span><b>운영 화면</b>신청 현황, 배정, 공개</span>${arrow}</button>` : ''}
 <h3>EDP 위시 신청서</h3><div class="slip"><dl>${m.ask.wish.map((q, i) => `<dt>${q.label}</dt><dd>${rich(m.wish?.[i] || '아직 안 썼어요')}</dd>`).join('')}</dl><button class="mini" data-go="wish" style="margin-top:16px">${m.wish?.[0] ? '고치기' : '쓰러 가기'}</button></div>
-<h3 id="hintbox">나에 대한 힌트 쓰기</h3><div class="slip">${m.days.hints.map((d, i) => {
-      const lock = over || (m.phase === 'ACTIVE' && d <= m.today && !!m.hints[i])
-      return `<label style="display:block;margin-top:${i ? 18 : 0}px"><b>힌트 ${i + 1}</b> · ${lock ? '이미 열렸어요' : m.phase === 'ACTIVE' && d <= m.today ? '쓰면 바로 열려요' : day(d) + '에 열려요'}<input type="text" id="h${i}" maxlength="80" value="${esc(m.hints[i])}" placeholder="${['가벼운 것부터', '조금 더 가까이', '거의 정답!'][i]}"${lock ? ' disabled' : ''}></label>`
+${m.phase === 'READY' ? '' : `<h3 id="hintbox">나에 대한 힌트 쓰기</h3><div class="slip">${m.days.hints.map((d, i) => {
+      const lock = over || (d <= m.today && !!m.hints[i])
+      return `<label style="display:block;margin-top:${i ? 18 : 0}px"><b>힌트 ${i + 1}</b> · ${lock ? '이미 열렸어요' : d <= m.today ? '쓰면 바로 열려요' : day(d) + '에 열려요'}<input type="text" id="h${i}" maxlength="80" value="${esc(m.hints[i])}" placeholder="${['가벼운 것부터', '조금 더 가까이', '거의 정답!'][i]}"${lock ? ' disabled' : ''}></label>`
     }).join('')}${over ? '' : '<button class="mini" id="hsave" style="margin-top:18px">힌트 저장</button>'}</div>
-<p class="note">힌트는 내가 챙기는 사람에게 이름 없이 보여요. 열린 뒤에는 고칠 수 없어요.</p><button class="plain" id="out">나가기</button>`
+<p class="note">힌트는 내가 챙기는 사람에게 이름 없이 보여요. 열린 뒤에는 고칠 수 없어요.</p>`}<button class="plain" id="out">나가기</button>`
   }, () => {
     bindGo()
     if ($('hsave')) $('hsave').onclick = (e) => run(e.currentTarget, async () => {

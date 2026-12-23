@@ -12,7 +12,7 @@ export async function admin() {
     REVEAL: `<h3>공개 중</h3><div class="slip"><p class="empty">모두의 홈에 추억 모음과 정체 공개가 열려 있어요.</p></div>`,
   }[d.phase]
   layer(`<div class="top"><button id="prev">닫기</button></div><div class="scroll"><h2>운영 화면</h2>${step}
-<h3>신청 현황</h3>${d.people.map((p) => `<div class="slip adm"><header><b>${esc(p.name)}</b>${p.pin ? `<button class="plain" data-pin="${p.id}" data-name="${esc(p.name)}" style="font-size:15px">비번 초기화</button>` : ''}</header><ul>${[['비번', p.pin], ['위시', p.wish], ...(d.phase === 'READY' ? [] : [['봉투 확인', p.opened]]), [`힌트 ${p.hints}/3`, p.hints === 3], ...(d.phase === 'READY' ? [] : [['추리노트', p.guess]]), ['조사', p.survey], ['사진', p.photo]].map(([t, y]) => `<li${y ? ' class="y"' : ''}>${t}</li>`).join('')}</ul></div>`).join('')}
+<h3>신청 현황</h3>${d.people.map((p) => `<div class="slip adm"><header><b>${esc(p.name)}</b>${p.pin ? `<button class="plain" data-pin="${p.id}" data-name="${esc(p.name)}" style="font-size:15px">비번 초기화</button>` : ''}</header><ul>${[['비번', p.pin], ['위시', p.wish], ...(d.phase === 'READY' ? [] : [['봉투 확인', p.opened]]), ...(d.phase === 'READY' ? [] : [[`힌트 ${p.hints}/3`, p.hints === 3], ['추리노트', p.guess]]), ['조사', p.survey], ['사진', p.photo]].map(([t, y]) => `<li${y ? ' class="y"' : ''}>${t}</li>`).join('')}</ul></div>`).join('')}
 <p class="note">색이 찬 항목이 끝난 거예요. 누가 누구를 챙기는지는 여기서도 볼 수 없어요.</p>
 ${d.canReset ? '<h3>테스트 기록 지우기</h3><div class="slip"><p class="empty">테스트한 내용을 모두 지워요. 친구가 한 명이라도 비번을 정하면 이 버튼은 사라져요.</p><button class="mini" id="reset" style="margin-top:14px">전체 초기화</button></div>' : ''}</div>`)
   $('prev').onclick = () => { closeLayer(); enter() }

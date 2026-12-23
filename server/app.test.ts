@@ -70,6 +70,7 @@ describe('처음부터 끝까지', () => {
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'ACTIVE' })).s).toBe(409)
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'REVEAL' })).s).toBe(409)
     expect((await call(who[0], '/care')).s).toBe(409)
+    expect((await call(who[0], '/me/hints', 'PUT', { hints: ['a', 'b', 'c'] })).s).toBe(409)
     await call(who[0], '/me/wish', 'PUT', { wish: ['선물 가람'] })
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'ACTIVE' })).s).toBe(200)
   })

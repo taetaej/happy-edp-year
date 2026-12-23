@@ -139,14 +139,15 @@ app.put('/me/wish', async (c) => {
   return c.json({ wish })
 })
 
-// 이미 열린 힌트는 못 고친다. 비워 둔 채 열렸으면 늦게라도 쓸 수 있다
+// 힌트는 배정된 뒤부터 쓴다. 이미 열린 힌트는 못 고친다. 비워 둔 채 열렸으면 늦게라도 쓸 수 있다
 app.put('/me/hints', async (c) => {
   const me = c.get('me')
-  if ((await getPhase()) === 'REVEAL') return bad(c, '이제 고칠 수 없어요', 409)
+  const phase = await getPhase()
+  if (phase === 'READY') return bad(c, '힌트는 챙길 사람이 정해진 뒤에 쓸 수 있어요', 409)
+  if (phase === 'REVEAL') return bad(c, '이제 고칠 수 없어요', 409)
   const { hints } = await body(c)
   const old = (await players()).find((p) => p.id === me.id)!.hints
-  const active = (await getPhase()) === 'ACTIVE'
-  const next = HINT_DAYS.map((d, i) => (active && d <= today() && old[i] ? old[i] : cleanLine(Array.isArray(hints) ? hints[i] : '', 80)))
+  const next = HINT_DAYS.map((d, i) => (d <= today() && old[i] ? old[i] : cleanLine(Array.isArray(hints) ? hints[i] : '', 80)))
   await save(me.id, 'hints', next)
   return c.json({ hints: next })
 })
