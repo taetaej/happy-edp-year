@@ -1,4 +1,4 @@
-:root{color-scheme:light;--e:cubic-bezier(.22,.9,.25,1);--bg:#2f7fbd;--fg:#fff;--ink:#1e1a1f;--red:#d3246b;--s2:#ee9cc8;--paper:#fffaf0;--deep:#0f4d86;--cta:#d92a72;--gold:#e9a534;--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;--pop:'Instrument Serif',Georgia,serif}
+:root{color-scheme:light;--e:cubic-bezier(.22,.9,.25,1);--bg:#2f7fbd;--fg:#fff;--ink:#1e1a1f;--red:#d3246b;--s2:#ee9cc8;--paper:#fffaf0;--deep:#0f4d86;--cta:#d92a72;--gold:#e9a534;--font:Inter,Orbit,'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;--pop:'Instrument Serif',Georgia,serif}
 :root{--sh:color-mix(in srgb,var(--deep) 55%,transparent);--l1:color-mix(in srgb,var(--s2) 22%,var(--paper));--l2:color-mix(in srgb,var(--s2) 34%,var(--paper));--l3:color-mix(in srgb,var(--s2) 10%,var(--paper))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -259,3 +259,6 @@ h1 span,[data-pop] span{display:block;width:max-content;padding-right:.1em;white
 /* 낮은 화면 (작은 휴대폰, 카톡 안에서 열 때) */
 @media(max-height:710px){header{padding-top:16px}h1{font-size:19cqw}#head .art.slice{width:33cqw;right:6px;top:12px}.row{margin-top:4px}#cr{bottom:5px;font-size:12px}}
 @media(max-width:380px){.to.long{font-size:17px}}
+/* 영문, 숫자, 띄어쓰기는 Inter, 한글은 오르빗. 오르빗은 굵기가 하나라 굵은 글자는 얇은 테두리로 강조한다 */
+body{font-synthesis:none;letter-spacing:-.03em}
+b,h2:not([data-pop]),h3,.to>span,.go,.mini,.cta,.soft,.todo .now em{-webkit-text-stroke:.35px currentColor}.rn{-webkit-text-stroke:0}
