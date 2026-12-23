@@ -1,0 +1,28 @@
+{
+  "name": "happy-edp-year",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/dev.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.1",
+    "hono": "4.13.19"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@hono/node-server": "2.1.9",
+    "@types/node": "26.6.6",
+    "concurrently": "10.0.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
+}
