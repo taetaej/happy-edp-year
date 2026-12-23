@@ -1,4 +1,4 @@
-import { $, api, ask, bindSeal, day, dayw, dday, esc, rich, run, sealed, toast, credit, MISS } from './ui.js'
+import { $, api, ask, bindSeal, day, dayw, dday, esc, rich, run, sealed, toast, CREDIT, MISS } from './ui.js'
 import { S, call, fit, full, nameOf, others, refresh } from './state.js'
 import { filled, report, sheet } from './report.js'
 import { wish } from './wish.js'
@@ -67,7 +67,7 @@ const ART = { care: '<i class="art cup"></i>', note: '<i class="art jelly"></i>'
 function draw([html, bind], data) {
   const h = html(data)
   if (h === null) { V.innerHTML = ''; return }
-  V.innerHTML = `${ART[S.tab] ?? ''}${h}${S.me ? `<p class="cr">${esc(credit(S.me.host))}</p>` : ''}`
+  V.innerHTML = `${ART[S.tab] ?? ''}${h}<p class="cr">${CREDIT}</p>`
   bind?.(data)
 }
 $('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab) })

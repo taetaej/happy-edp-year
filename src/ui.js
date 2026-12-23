@@ -84,6 +84,6 @@ export function bindSeal(letter, after) {
   b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
 }
 
-/** 화면 맨 아래 저작권 표시. 이름은 서버가 알려 준다 (코드에는 적지 않는다) */
-export const credit = (name) => (name ? `© 2026 ${name}. All rights reserved.` : '')
+/** 화면 맨 아래 저작권 표시 */
+export const CREDIT = '© 2026 Shin Jia. All rights reserved.'
 export const MISS = '얼른 쾌차하자! 다음엔 꼭 같이 놀자'

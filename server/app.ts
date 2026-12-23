@@ -51,7 +51,7 @@ async function players(): Promise<(Player & { no: number })[]> {
 }
 
 // ── 로그인 ──────────────────────────────────────────────
-app.get('/players', async (c) => c.json((await players()).map((p) => ({ id: p.id, name: p.name, nick: p.nick, no: p.no, hasPin: p.pin, ...(isAdmin(p.name) && { host: true }) }))))
+app.get('/players', async (c) => c.json((await players()).map((p) => ({ id: p.id, name: p.name, nick: p.nick, no: p.no, hasPin: p.pin }))))
 
 const login = (c: Context, id: number, v: number) =>
   setCookie(c, COOKIE, issue(id, v), { httpOnly: true, sameSite: 'Lax', secure: !!process.env.VERCEL, path: '/', maxAge: MAX_AGE_SEC })

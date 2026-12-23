@@ -217,7 +217,7 @@ nav{border-radius:22px 22px 0 0}#toast{border-radius:99px}
 /* 통통한 글자는 제목과 D-day 숫자에만 */
 h1{margin:0;font:400 18.6cqw/1 var(--pop)}
 h1 span,[data-pop] span,.dday strong,.day strong{color:transparent;background:linear-gradient(#fff 10%,#ffd0e6 38%,#f679b6 60%,#ffb9da 84%,#fff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #b51a5e) drop-shadow(0 4px 6px var(--sh))}
-h1 span,[data-pop] span{display:block;width:max-content}
+h1 span,[data-pop] span{display:block;width:max-content;white-space:nowrap;overflow-wrap:normal}
 .dday strong,.day strong{font-family:var(--pop);font-weight:400;letter-spacing:0}.dday strong{font-size:clamp(84px,28cqw,124px)}
 .dday{margin-bottom:0}.day strong{font-size:clamp(66px,21cqw,96px)}
 #view h2[data-pop],.scroll h2[data-pop]{font:400 17.5cqw/1 var(--pop)!important;letter-spacing:0;margin:8px 0 22px!important}
