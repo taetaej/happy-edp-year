@@ -64,6 +64,14 @@ describe('처음부터 끝까지', () => {
     }
   })
 
+  it('못 온 친구에게 남기는 말은 운영자만 적고, 로그인해야 보인다', async () => {
+    const p = { name: '아무개', text: '얼른 나아' }
+    for (const w of who.filter((x) => x !== admin())) expect((await call(w, '/admin/absent', 'PUT', p)).s).toBe(403)
+    expect((await call(admin(), '/admin/absent', 'PUT', p)).s).toBe(200)
+    for (const w of who) expect((await call(w, '/me')).j.absent).toEqual(p)
+    expect((await call(null, '/players')).text).not.toContain('아무개')
+  })
+
   it('파티 시간과 장소는 운영자만 적고 모두가 본다', async () => {
     expect((await call(who[0], '/me')).j.party).toEqual({ time: '', place: '', memo: '' })
     const p = { time: '오후 6시', place: '어딘가', memo: '' }

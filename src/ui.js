@@ -55,7 +55,7 @@ export const envBack = (letter = '') => `<div class="back" aria-hidden="true"><d
 <svg style="z-index:2" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 0 50 34 0 60Z" style="fill:var(--l1)"/><path d="M100 0 50 34 100 60Z" style="fill:var(--l2)"/><path d="M0 60 46 28Q50 25.5 54 28L100 60Z" style="fill:var(--l3)"/></svg><div class="seal">EDP</div></div>`
 
 /** 스티커를 꾹 눌러 여는 봉투. letter() 는 다 눌렀을 때 불러서, 그 전에는 이름이 화면 어디에도 없다 */
-export const sealed = (msg) => `<button id="seal" aria-label="꾹 눌러 봉투 열기"><span class="snowy" style="position:absolute;inset:0"></span>${envBack()}<span id="ring"></span></button><div id="sealmsg" style="text-align:center;font-weight:800;font-size:19px">${msg}</div>`
+export const sealed = (msg) => `<button id="seal" aria-label="꾹 눌러 봉투 열기">${envBack()}<span id="ring"></span></button><div id="sealmsg" style="text-align:center;font-weight:800;font-size:19px">${msg}</div>`
 export function bindSeal(letter, after) {
   const b = $('seal')
   let raf = 0, busy = false
@@ -83,3 +83,7 @@ export function bindSeal(letter, after) {
   b.addEventListener('contextmenu', (e) => e.preventDefault())
   b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
 }
+
+/** 화면 맨 아래 저작권 표시. 이름은 서버가 알려 준다 (코드에는 적지 않는다) */
+export const credit = (name) => (name ? `© 2026 ${name}. All rights reserved.` : '')
+export const MISS = '얼른 쾌차하자! 다음엔 꼭 같이 놀자'

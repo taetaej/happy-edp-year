@@ -62,7 +62,7 @@ ${p.asks.length ? `<h3>받았던 질문</h3><div class="slip">${p.asks.map((a) =
     const s = by(p.santa)
     layer(`${top()}<div class="scroll"><h2>${call(p.name)} 님의<br>마니또는</h2>${sealed('EDP 스티커를 꾹 누르세요')}</div>`)
     $('close').onclick = home
-    bindSeal(() => `<span style="font:400 19px/1 Anton,Impact,sans-serif;color:var(--red)">FROM.</span><b style="${fit(s.name, 44, 290)}">${full(s.name)}</b>`, (el) => {
+    bindSeal(() => `<span style="font-weight:800;color:var(--red)">FROM.</span><b style="${fit(s.name, 44, 290)}">${full(s.name)}</b>`, (el) => {
       done.push(p)
       const end = done.length === P.length
       el.innerHTML = `<p class="verdict">${p.guess ? (hit(p) ? '추리 성공!' : `${call(s.name)} 님, 완벽하게 숨었어요`) : '드디어 밝혀졌어요'}</p>${p.letter ? `<div class="slip mail"><i>TO. ${call(p.name)}</i><p>${rich(p.letter)}</p><i>FROM. ${call(s.name)}</i></div>` : ''}<button class="go" id="next">${end ? '결과 보기' : `다음은 ${call(s.name)} 님`}</button>`
@@ -72,7 +72,7 @@ ${p.asks.length ? `<h3>받았던 질문</h3><div class="slip">${p.asks.map((a) =
   function finish() {
     const good = P.filter(hit), hid = P.filter((p) => !hit(p)).map((p) => by(p.santa))
     const list = (a) => (a.length ? a.map((p) => call(p.name)).join(', ') : '아무도 없어요')
-    layer(`<div class="top"><button id="close">닫기</button></div><div class="scroll"><h2 class="hero" style="font:400 68px/1.02 Anton,Impact,sans-serif">HAPPY<br>EDP YEAR</h2>
+    layer(`<div class="top"><button id="close">닫기</button></div><div class="scroll"><h2 class="hero" data-pop><span>HAPPY</span><span>EDP</span><span>YEAR</span></h2><i class="art slice"></i>
 <h3>마니또를 맞힌 사람</h3><div class="slip"><b>${list(good)}</b></div><h3>끝까지 안 들킨 마니또</h3><div class="slip"><b>${list(hid)}</b></div>
 <h3>누가 누구를 챙겼을까</h3><div class="slip rows">${done.map((p) => `<div><b>${full(by(p.santa).name)}</b><span>${call(p.name)} 님을 챙겼어요${hashes(p.report) ? `<small>${hashes(p.report)}</small>` : ''}</span></div>`).join('')}</div></div><button class="go" id="next">홈으로</button>`)
     $('close').onclick = $('next').onclick = home

@@ -50,6 +50,13 @@ export function cleanParty(v: unknown): Party {
   return { time: one(o.time, 60), place: one(o.place, 100), memo: multi(o.memo, 300) }
 }
 
+/** 이번에 함께하지 못하는 친구에게 남기는 말 */
+export type Absent = { name: string; text: string }
+export function cleanAbsent(v: unknown): Absent {
+  const o = obj(v)
+  return { name: one(o.name, 10), text: multi(o.text, 200) }
+}
+
 export type Guess = { suspect: number | null; conf: number; why: string; to: string }
 export function cleanGuess(v: unknown, others: readonly number[]): Guess {
   const o = obj(v)

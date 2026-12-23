@@ -1,4 +1,4 @@
-import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut } from './ui.js'
+import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut, credit } from './ui.js'
 import { S, call, refresh, withReal } from './state.js'
 import { askNick } from './nick.js'
 import { snow } from './snow.js'
@@ -15,11 +15,11 @@ const move = (e, y) => (e.style.transform = `translateY(${y}px)`)
 function lay() {
   const H = app.clientHeight, W = app.clientWidth, h = Math.round((W - 28) * 0.56)
   app.style.setProperty('--h', h + 'px')
-  const y0 = $('head').offsetHeight + 20, gap = Math.max(46, Math.min(68, (H - y0 - h * 0.62) / Math.max(1, envs.length - 1)))
-  envs.forEach((e, i) => move(e, sel < 0 ? y0 + gap * i : i === sel ? 66 : H + 30 + i * 8))
+  const y0 = $('head').offsetHeight + 54, gap = Math.max(46, Math.min(68, (H - y0 - h * 0.62) / Math.max(1, envs.length - 1)))
+  envs.forEach((e, i) => move(e, sel < 0 ? y0 + gap * i : i === sel ? 102 : H + 80 + i * 8))
   $('head').style.transform = sel < 0 ? '' : 'translateY(-110%)'
   $('head').style.opacity = sel < 0 ? 1 : 0
-  $('pin').style.bottom = Math.max(6, (H - 66 - h - $('pin').offsetHeight) / 2) + 'px'
+  $('pin').style.bottom = Math.max(6, (H - 102 - h - $('pin').offsetHeight) / 2) + 'px'
 }
 function dots() {
   ;[...$('dots').children].forEach((d, i) => (d.className = i < pin.length ? 'f' : ''))
@@ -138,8 +138,10 @@ async function door() {
     return
   }
   $('lead').textContent = '본인 봉투를 골라주세요'
-  stack.innerHTML = people.map((p, i) => `<div class="env" style="z-index:${i + 1}">${envBack()}<button class="face" data-i="${i}" aria-label="${esc(p.nick ? `${p.nick}, ${p.name}` : p.name)} 봉투">${label(p)}<span class="no">No.${p.no}</span><span class="extra"><span class="lines"></span><span class="stamp"><svg viewBox="0 0 100 124"><use href="#st"/></svg></span><svg class="mark" viewBox="0 0 150 70"><use href="#mk"/></svg></span></button></div>`).join('')
+  stack.innerHTML = people.map((p, i) => `<div class="env" style="z-index:${i + 1}">${envBack()}<button class="face" data-i="${i}" aria-label="${esc(p.nick ? `${p.nick}, ${p.name}` : p.name)} 봉투">${label(p)}<span class="no">No.${p.no}<i class="gem" style="--g:${(p.no - 1) % 8}"></i></span><span class="extra"><span class="lines"></span><span class="stamp"><svg viewBox="0 0 100 124"><use href="#st"/></svg></span><svg class="mark" viewBox="0 0 150 70"><use href="#mk"/></svg></span></button></div>`).join('')
   envs = [...stack.children]
+  const host = people.find((p) => p.host)
+  $('cr').textContent = host ? credit(host.name) : ''
   lay()
 }
 export function logoutToDoor(msg) {
