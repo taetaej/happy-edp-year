@@ -4,6 +4,7 @@ import { wish } from './wish.js'
 import { photo, survey } from './survey.js'
 import { admin } from './admin.js'
 import { album, reveal } from './reveal.js'
+import { guide, party } from './info.js'
 
 const app = $('app'), M = $('main'), V = $('view')
 
@@ -77,7 +78,8 @@ const LOAD = {
 
 const todo = (rows) => `<div class="slip todo snowy">${rows.map(([go, a, b, now]) => `<button data-go="${go}"${now ? ' class="now"' : ''}><b>${a}</b><em>${b}</em></button>`).join('')}</div>`
 const arrow = '<svg viewBox="0 0 14 24" aria-hidden="true"><path d="M2 2l10 10L2 22"/></svg>'
-const GO = { wish: () => wish(0), survey: () => survey(), photo: () => photo(), hints: () => tab('me').then(() => $('hintbox')?.scrollIntoView()), care: () => tab('care'), letter: () => tab('care').then(() => $('letterbox')?.scrollIntoView()), note: () => tab('note'), album: () => album(), reveal: () => reveal(), admin: () => admin() }
+const GO = { wish: () => wish(0), survey: () => survey(), photo: () => photo(), hints: () => tab('me').then(() => $('hintbox')?.scrollIntoView()), care: () => tab('care'), letter: () => tab('care').then(() => $('letterbox')?.scrollIntoView()), note: () => tab('note'), album: () => album(), reveal: () => reveal(), admin: () => admin(), guide: () => guide(), party: () => party() }
+const more = (m) => `<div class="slip todo" style="margin-top:26px"><button data-go="guide"><b>이용 가이드</b><em>일정별로 할 일</em></button><button data-go="party"><b>New Year Party</b><em>${m.party.time || m.party.place ? esc([m.party.time, m.party.place].filter(Boolean).join(', ')) : '시간과 장소 미정'}</em></button></div>`
 const bindGo = () => V.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => GO[b.dataset.go]()))
 
 const VIEWS = {
@@ -87,9 +89,9 @@ const VIEWS = {
     const pic = ['photo', '옛날 사진', m.photo ? '올렸어요' : '한 장 골라주세요', !m.photo]
     const hints = ['hints', '나에 대한 힌트', `${hintN} / 3`, hintN < 3]
     const top = `<h2>${esc(m.name)} 님</h2><div class="dday"><strong${dday(m.today, m.days.reveal).length > 4 ? ' class="long"' : ''}>${dday(m.today, m.days.reveal)}</strong><span>정체 공개<br>${dayw(m.days.reveal)}</span></div>`
-    if (closed) return `${top}<button class="slip big snowy" data-go="album"><span><b>EDP 추억 모음</b>기억력 조사 결과와 옛날 사진</span>${arrow}</button><button class="slip big" data-go="reveal"><span><b>내 마니또는 누구였을까</b>한 명씩 봉투를 열어요</span>${arrow}</button>`
+    if (closed) return `${top}<button class="slip big snowy" data-go="album"><span><b>EDP 추억 모음</b>기억력 조사 결과와 옛날 사진</span>${arrow}</button><button class="slip big" data-go="reveal"><span><b>내 마니또는 누구였을까</b>한 명씩 봉투를 열어요</span>${arrow}</button>${more(m)}`
     if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]], survey, pic])}
-<h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>`
+<h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>${more(m)}`
     const max = m.votes[0]?.n ?? 1
     return `${top}${todo([
       ['care', '챙길 사람', !m.opened ? '봉투가 도착했어요' : m.newAnswers ? `답장 ${m.newAnswers}개 도착` : '확인했어요', !m.opened || m.newAnswers > 0],
@@ -97,7 +99,7 @@ const VIEWS = {
       ...(m.toAnswer ? [['note', '발신인 불명의 질문', `답장 ${m.toAnswer}개 남았어요`, true]] : []),
       ['note', '추리노트', m.guess ? '저장했어요' : m.hintsHere ? `힌트 ${m.hintsHere}개 도착` : `첫 힌트는 ${day(m.days.hints[0])}`, m.hintsHere > 0 && !m.guess],
       hints, survey, pic])}
-<h3>지금 가장 의심받는 사람</h3><div class="slip">${m.votes.length ? m.votes.map((v) => `<div class="vote${v.n === max ? ' top' : ''}"><b>${esc(v.name)}</b><i style="width:${(v.n / max) * 100}%"></i><b>${v.n}표</b></div>`).join('') : '<p class="empty">아직 아무도 의심받지 않았어요. 추리노트에서 첫 표를 던져보세요.</p>'}</div>`
+<h3>지금 가장 의심받는 사람</h3><div class="slip">${m.votes.length ? m.votes.map((v) => `<div class="vote${v.n === max ? ' top' : ''}"><b>${esc(v.name)}</b><i style="width:${(v.n / max) * 100}%"></i><b>${v.n}표</b></div>`).join('') : '<p class="empty">아직 아무도 의심받지 않았어요. 추리노트에서 첫 표를 던져보세요.</p>'}</div>${more(m)}`
   }, bindGo],
 
   care: [(d) => {

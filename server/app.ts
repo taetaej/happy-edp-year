@@ -4,7 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { COOKIE, MAX_AGE_SEC, MAX_FAILS, PIN_RE, hashPin, issue, lockMinutes, read, verifyPin } from './auth.js'
 import { PHASES, db, getPhase, roster, type Phase } from './db.js'
 import { makeCycle } from './matching.js'
-import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
+import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanParty, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
 
 type Me = { id: number; name: string; admin: boolean }
 type Env = { Variables: { me: Me } }
@@ -25,6 +25,12 @@ const bad = (c: Context, error: string, status: 400 | 401 | 403 | 404 | 409 | 42
 const body = async (c: Context) => {
   const b = await c.req.json().catch(() => null)
   return (b && typeof b === 'object' ? b : {}) as Record<string, unknown>
+}
+/** New Year Party 시간과 장소. 정해지기 전에는 빈칸 */
+async function getParty() {
+  const q = await db()
+  const [r] = await q<{ value: string }>(`select value from settings where key = 'party'`)
+  return cleanParty(r ? JSON.parse(r.value) : null)
 }
 const isAdmin = (name: string) => !!process.env.ADMIN_NAME && name === process.env.ADMIN_NAME.trim()
 
@@ -117,6 +123,7 @@ app.get('/me', async (c) => {
   return c.json({
     id: p.id, name: p.name, no: p.no, admin: me.admin, phase, today: day,
     days: { wish: WISH_DAY, hints: HINT_DAYS, last: LAST_DAY, reveal: REVEAL_DAY },
+    party: await getParty(), host: process.env.ADMIN_NAME?.trim() ?? '',
     players: all.map(({ id, name, no }) => ({ id, name, no })),
     ask: { wish: WISH, survey: SURVEY },
     wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened, letter: p.letter,
@@ -298,6 +305,7 @@ const friendsIn = (all: Player[]) => all.some((p) => p.pin && !isAdmin(p.name))
 app.get('/admin', async (c) => {
   const all = await players()
   return c.json({
+    party: await getParty(),
     phase: await getPhase(), today: today(), canReset: !friendsIn(all),
     ready: all.every((p) => p.wish?.[0]),
     people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, survey: surveyDone(p.survey), photo: p.photo })),
@@ -323,6 +331,12 @@ app.post('/admin/phase', async (c) => {
   }
   await q(`update settings set value = $1 where key = 'phase' and value = $2`, [to, from])
   return c.json({ phase: to })
+})
+app.put('/admin/party', async (c) => {
+  const party = cleanParty(await body(c))
+  const q = await db()
+  await q(`insert into settings (key, value) values ('party', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify(party)])
+  return c.json({ party })
 })
 app.post('/admin/reset-pin', async (c) => {
   const { id } = await body(c)

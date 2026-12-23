@@ -64,6 +64,17 @@ describe('처음부터 끝까지', () => {
     }
   })
 
+  it('파티 시간과 장소는 운영자만 적고 모두가 본다', async () => {
+    expect((await call(who[0], '/me')).j.party).toEqual({ time: '', place: '', memo: '' })
+    const p = { time: '오후 6시', place: '어딘가', memo: '' }
+    for (const w of who.filter((x) => x !== admin())) expect((await call(w, '/admin/party', 'PUT', p)).s).toBe(403)
+    await call(admin(), '/admin/party', 'PUT', { time: 'x' })
+    expect((await call(admin(), '/admin/party', 'PUT', p)).s).toBe(200)
+    for (const w of who) expect((await call(w, '/me')).j.party).toEqual(p)
+    expect((await call(null, '/me')).s).toBe(401)
+    expect((await call(null, '/players')).text).not.toContain('어딘가')
+  })
+
   it('모두 위시를 써야 배정된다', async () => {
     expect((await call(who[0], '/me/wish', 'PUT', { wish: [' ', 'x'] })).s).toBe(400)
     for (const w of who.slice(1)) expect((await call(w, '/me/wish', 'PUT', { wish: ['선물 ' + w.name, '', '', ''] })).s).toBe(200)

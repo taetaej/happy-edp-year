@@ -204,3 +204,8 @@ button:disabled{opacity:.45;cursor:default}
 #layer #seal{margin:clamp(120px,24vh,200px) 0 24px}
 .dday strong{white-space:nowrap}.dday strong.long{font-size:clamp(76px,25cqw,112px)}.dday span,.day span{white-space:nowrap}
 .mail{text-align:left;margin:0 0 18px}.mail i{font:400 17px/1.3 Anton,Impact,Paperlogy,sans-serif;color:var(--red)}.mail i:last-child{display:block;text-align:right}.keep,.mail p{white-space:pre-line}.mail p{margin:10px 0;font-weight:500;font-size:18px;line-height:1.65;overflow-wrap:anywhere}
+.todo em{text-align:right;overflow-wrap:anywhere}.todo b{flex:none}
+.step{margin-top:12px}.step header{position:static;padding:0;display:flex;justify-content:space-between;align-items:center;min-height:28px;font-weight:800;color:var(--red);font-size:16px}.step h3{margin:2px 0 10px;font-size:23px}
+.step ul{margin:0;padding-left:20px}.step li{margin-top:7px;line-height:1.55}.step li::marker{color:var(--s2)}
+.step.now{border:3px solid var(--red)}.step em{font-style:normal;background:var(--red);color:#fff;padding:3px 12px;border-radius:3px;font-size:15px}
+.party dd{font-size:22px;font-weight:800;line-height:1.4}.party .tbd{font-weight:500;opacity:.7}

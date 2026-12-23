@@ -37,6 +37,12 @@ export const cleanLine = one
 export const cleanLetter = (v: unknown) => multi(v, 500)
 export const cleanWish = (v: unknown) => WISH.map((_, i) => multi(Array.isArray(v) ? v[i] : '', 500))
 
+export type Party = { time: string; place: string; memo: string }
+export function cleanParty(v: unknown): Party {
+  const o = obj(v)
+  return { time: one(o.time, 60), place: one(o.place, 100), memo: multi(o.memo, 300) }
+}
+
 export type Guess = { suspect: number | null; conf: number; why: string; to: string }
 export function cleanGuess(v: unknown, others: readonly number[]): Guess {
   const o = obj(v)
