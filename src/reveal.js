@@ -72,7 +72,7 @@ ${p.asks.length ? `<h3>받았던 질문</h3><div class="slip">${p.asks.map((a) =
   function finish() {
     const good = P.filter(hit), hid = P.filter((p) => !hit(p)).map((p) => by(p.santa))
     const list = (a) => (a.length ? a.map((p) => call(p.name)).join(', ') : '아무도 없어요')
-    layer(`<div class="top"><button id="close">닫기</button></div><div class="scroll"><h2 class="hero" data-pop><span>HAPPY</span><span>EDP</span><span>YEAR</span></h2><i class="art slice"></i>
+    layer(`<div class="top"><button id="close">닫기</button></div><div class="scroll"><h2 class="hero" data-pop><span>Happy</span><span>EDP</span><span>Year</span></h2><i class="art slice"></i>
 <h3>마니또를 맞힌 사람</h3><div class="slip"><b>${list(good)}</b></div><h3>끝까지 안 들킨 마니또</h3><div class="slip"><b>${list(hid)}</b></div>
 <h3>누가 누구를 챙겼을까</h3><div class="slip rows">${done.map((p) => `<div><b>${full(by(p.santa).name)}</b><span>${call(p.name)} 님을 챙겼어요${hashes(p.report) ? `<small>${hashes(p.report)}</small>` : ''}</span></div>`).join('')}</div></div><button class="go" id="next">홈으로</button>`)
     $('close').onclick = $('next').onclick = home

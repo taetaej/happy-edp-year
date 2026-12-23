@@ -25,7 +25,7 @@ export function guide() {
 export function party() {
   const { party: p, days } = S.me
   const row = (label, v) => `<dt>${label}</dt><dd${v ? '' : ' class="tbd"'}>${v ? rich(v) : '곧 알려드릴게요'}</dd>`
-  page(`<h2 class="hero" data-pop><span>NEW</span><span>YEAR</span><span>PARTY</span></h2><i class="art cake"></i>
+  page(`<h2 class="hero" data-pop><span>New</span><span>Year</span><span>Party</span></h2><i class="art cake"></i>
 <div class="slip air snowy" style="margin-top:28px"><dl class="party"><dt>날짜</dt><dd>${dayw(days.reveal)}</dd>${row('시간', p.time)}${row('장소', p.place)}${p.memo ? row('안내', p.memo) : ''}</dl></div>
 <p class="note">이날 다같이 모여서 마니또 정체를 공개해요. 준비한 선물을 가져와 주세요.</p>`)
 }
