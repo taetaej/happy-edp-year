@@ -67,7 +67,7 @@ const ART = { care: '<i class="art cup"></i>', note: '<i class="art jelly"></i>'
 function draw([html, bind], data) {
   const h = html(data)
   if (h === null) { V.innerHTML = ''; return }
-  V.innerHTML = `${ART[S.tab] ?? ''}${h}<p class="cr">${CREDIT}</p>`
+  V.innerHTML = `${ART[S.tab] ?? ''}${h}${S.tab === 'home' ? '' : `<p class="cr">${CREDIT}</p>`}`
   bind?.(data)
 }
 $('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab) })
