@@ -62,7 +62,7 @@ ${p.asks.length ? `<h3>받았던 질문</h3><div class="slip">${p.asks.map((a) =
     const s = by(p.santa)
     layer(`${top()}<div class="scroll"><h2>${call(p.name)} 님의<br>마니또는</h2>${sealed('EDP 스티커를 꾹 누르세요')}</div>`)
     $('close').onclick = home
-    bindSeal(() => `<span style="font-weight:800;color:var(--red)">FROM.</span><b style="${fit(s.name, 44, 290)}">${full(s.name)}</b>`, (el) => {
+    bindSeal(() => `<span style="font-weight:450;color:var(--red)">FROM.</span><b style="${fit(s.name, 44, 290)}">${full(s.name)}</b>`, (el) => {
       done.push(p)
       const end = done.length === P.length
       el.innerHTML = `<p class="verdict">${p.guess ? (hit(p) ? '추리 성공!' : `${call(s.name)} 님, 완벽하게 숨었어요`) : '드디어 밝혀졌어요'}</p>${p.letter ? `<div class="slip mail"><i>TO. ${call(p.name)}</i><p>${rich(p.letter)}</p><i>FROM. ${call(s.name)}</i></div>` : ''}<button class="go" id="next">${end ? '결과 보기' : `다음은 ${call(s.name)} 님`}</button>`

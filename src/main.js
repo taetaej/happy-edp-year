@@ -1,7 +1,8 @@
-import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut, CREDIT } from './ui.js'
+import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut } from './ui.js'
 import { S, call, refresh, withReal } from './state.js'
 import { askNick } from './nick.js'
 import { snow } from './snow.js'
+import { remember } from './intro.js'
 import { closeLayer, enter, leave } from './views.js'
 import { wish } from './wish.js'
 
@@ -77,6 +78,7 @@ async function key(k) {
     await api(p.hasPin ? '/auth/login' : '/auth/setup', 'POST', { id: p.id, pin })
     p.hasPin = true
     await refresh()
+    remember(true)
   } catch (e) {
     if (e.status === 409) { p.hasPin = true; askPin() }
     return wrong(e.message)
@@ -140,10 +142,10 @@ async function door() {
   $('lead').textContent = '본인 봉투를 골라주세요'
   stack.innerHTML = people.map((p, i) => `<div class="env" style="z-index:${i + 1}">${envBack()}<button class="face" data-i="${i}" aria-label="${esc(p.nick ? `${p.nick}, ${p.name}` : p.name)} 봉투">${label(p)}<span class="no">No.${p.no}<i class="gem" style="--g:${(p.no - 1) % 8}"></i></span><span class="extra"><span class="lines"></span><span class="stamp"><svg viewBox="0 0 100 124"><use href="#st"/></svg></span><svg class="mark" viewBox="0 0 150 70"><use href="#mk"/></svg></span></button></div>`).join('')
   envs = [...stack.children]
-  $('cr').textContent = CREDIT
   lay()
 }
 export function logoutToDoor(msg) {
+  remember(false)
   S.me = null
   closeLayer(true); leave(); reset(); door()
   if (msg) toast(msg)
@@ -159,6 +161,7 @@ ro.observe(app); ro.observe($('head'))
 
 // 이미 로그인한 휴대폰이면 바로 안으로
 const inside = await refresh().then(() => true, () => false)
+remember(inside)
 if (inside) enter()
 await door()
 document.fonts?.ready.then(() => { if (!busy) lay() })
