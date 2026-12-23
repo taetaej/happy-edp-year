@@ -4,7 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { COOKIE, MAX_AGE_SEC, MAX_FAILS, PIN_RE, hashPin, issue, lockMinutes, read, verifyPin } from './auth.js'
 import { PHASES, db, getPhase, roster, type Phase } from './db.js'
 import { makeCycle } from './matching.js'
-import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLine, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
+import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
 
 type Me = { id: number; name: string; admin: boolean }
 type Env = { Variables: { me: Me } }
@@ -28,12 +28,12 @@ const body = async (c: Context) => {
 }
 const isAdmin = (name: string) => !!process.env.ADMIN_NAME && name === process.env.ADMIN_NAME.trim()
 
-type Player = { id: number; name: string; wish: string[] | null; hints: string[]; guess: Guess | null; survey: Survey | null; opened: boolean; pin: boolean; photo: boolean }
+type Player = { id: number; name: string; wish: string[] | null; hints: string[]; guess: Guess | null; survey: Survey | null; opened: boolean; pin: boolean; photo: boolean; letter: boolean }
 /** 봉투 번호와 화면 순서가 늘 같도록 가나다순으로 준다. 사진 원본은 무거워서 있는지만 본다 */
 async function players(): Promise<(Player & { no: number })[]> {
   const q = await db()
   const rows = await q<Player>(
-    `select id, name, wish, hints, guess, survey, opened_at is not null as opened, pin_hash is not null as pin, photo is not null as photo from players where name = any($1)`,
+    `select id, name, wish, hints, guess, survey, opened_at is not null as opened, pin_hash is not null as pin, photo is not null as photo, letter is not null as letter from players where name = any($1)`,
     [roster()],
   )
   return rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((p, i) => ({ ...p, no: i + 1 }))
@@ -119,7 +119,7 @@ app.get('/me', async (c) => {
     days: { wish: WISH_DAY, hints: HINT_DAYS, last: LAST_DAY, reveal: REVEAL_DAY },
     players: all.map(({ id, name, no }) => ({ id, name, no })),
     ask: { wish: WISH, survey: SURVEY },
-    wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened,
+    wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened, letter: p.letter,
     hintsHere: active ? HINT_DAYS.filter((d) => d <= day).length : 0,
     toAnswer: n.to_answer, newAnswers: n.new_answers,
     votes: active ? votes.sort((a, b) => b.n - a.n) : [],
@@ -197,7 +197,7 @@ app.get('/photo/:id', async (c) => {
 type Q = { id: number; body: string; answer: string | null }
 async function care(id: number) {
   const q = await db()
-  const [t] = await q<{ name: string; wish: string[] | null }>(`select p.name, p.wish from pairs x join players p on p.id = x.target_id where x.santa_id = $1`, [id])
+  const [t] = await q<{ name: string; wish: string[] | null; letter: string | null }>(`select p.name, p.wish, s.letter from pairs x join players p on p.id = x.target_id join players s on s.id = x.santa_id where x.santa_id = $1`, [id])
   const asks = await q<Q>(`select id, body, answer from questions where santa_id = $1 order by id`, [id])
   return { ...t, asks, max: MAX_ASKS, canAsk: today() <= LAST_DAY && (await getPhase()) === 'ACTIVE' }
 }
@@ -215,6 +215,15 @@ app.post('/care/open', async (c) => {
   const q = await db()
   await q(`update players set opened_at = coalesce(opened_at, now()) where id = $1`, [c.get('me').id])
   return c.json(await care(c.get('me').id))
+})
+// 챙길 사람에게 쓰는 편지. 정체 공개 때 봉투에서 나오고, 그전에는 쓴 사람만 볼 수 있다
+app.put('/care/letter', async (c) => {
+  const id = c.get('me').id
+  if ((await getPhase()) !== 'ACTIVE') return bad(c, '지금은 편지를 쓸 수 없어요', 409)
+  const letter = cleanLetter((await body(c)).text)
+  const q = await db()
+  await q(`update players set letter = $2 where id = $1`, [id, letter || null])
+  return c.json({ letter })
 })
 app.post('/care/ask', async (c) => {
   const id = c.get('me').id
@@ -265,6 +274,7 @@ app.get('/reveal', async (c) => {
   const all = await players()
   const pairs = await q<{ santa_id: number; target_id: number }>(`select santa_id, target_id from pairs`)
   const asks = await q<Q & { santa_id: number }>(`select id, santa_id, body, answer from questions order by id`)
+  const letters = await q<{ id: number; letter: string }>(`select id, letter from players where letter is not null`)
   const survey = SURVEY.map((s, i) => {
     const got = all.filter((p) => p.survey && p.survey.a[i] !== '' && p.survey.a[i] !== null)
     if (s.kind === 'pick') return { ...s, votes: all.map((p) => ({ name: p.name, n: got.filter((x) => x.survey!.a[i] === p.id).length })).filter((x) => x.n).sort((a, b) => b.n - a.n) }
@@ -276,6 +286,7 @@ app.get('/reveal', async (c) => {
     people: all.map((p) => ({
       id: p.id, name: p.name, no: p.no, guess: p.guess,
       santa: pairs.find((x) => x.target_id === p.id)?.santa_id,
+      letter: letters.find((l) => l.id === pairs.find((x) => x.target_id === p.id)?.santa_id)?.letter ?? null, // 내 마니또가 나에게 쓴 편지
       asks: asks.filter((a) => a.santa_id === pairs.find((x) => x.target_id === p.id)?.santa_id).map((a) => ({ body: a.body, answer: a.answer })),
     })),
   })
@@ -289,7 +300,7 @@ app.get('/admin', async (c) => {
   return c.json({
     phase: await getPhase(), today: today(), canReset: !friendsIn(all),
     ready: all.every((p) => p.wish?.[0]),
-    people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, survey: surveyDone(p.survey), photo: p.photo })),
+    people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, survey: surveyDone(p.survey), photo: p.photo })),
   })
 })
 app.post('/admin/phase', async (c) => {
@@ -327,6 +338,6 @@ app.post('/admin/reset-all', async (c) => {
   await q(`delete from questions`)
   await q(`delete from pairs`)
   await q(`update settings set value = 'READY' where key = 'phase'`)
-  await q(`update players set pin_hash = null, failed_attempts = 0, locked_until = null, session_version = session_version + 1, wish = null, hints = '["","",""]', guess = null, survey = null, photo = null, opened_at = null`)
+  await q(`update players set pin_hash = null, failed_attempts = 0, locked_until = null, session_version = session_version + 1, wish = null, hints = '["","",""]', guess = null, survey = null, photo = null, letter = null, opened_at = null`)
   return c.json({ ok: true })
 })

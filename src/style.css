@@ -203,3 +203,4 @@ button:disabled{opacity:.45;cursor:default}
 .adm ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;font-size:14px}.adm li{padding:3px 10px;border-radius:3px;background:var(--l1);opacity:.75}.adm li.y{background:var(--ink);color:#fff;opacity:1}
 #layer #seal{margin:clamp(120px,24vh,200px) 0 24px}
 .dday strong{white-space:nowrap}.dday strong.long{font-size:clamp(76px,25cqw,112px)}.dday span,.day span{white-space:nowrap}
+.mail{text-align:left;margin:0 0 18px}.mail i{font:400 17px/1.3 Anton,Impact,Paperlogy,sans-serif;color:var(--red)}.mail i:last-child{display:block;text-align:right}.keep,.mail p{white-space:pre-line}.mail p{margin:10px 0;font-weight:500;font-size:18px;line-height:1.65;overflow-wrap:anywhere}

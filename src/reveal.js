@@ -1,4 +1,4 @@
-import { $, api, bindSeal, esc, sealed, toast } from './ui.js'
+import { $, api, bindSeal, esc, rich, sealed, toast } from './ui.js'
 import { closeLayer, enter, layer } from './views.js'
 
 const home = () => { closeLayer(); enter() }
@@ -57,7 +57,7 @@ ${p.asks.length ? `<h3>받았던 질문</h3><div class="slip">${p.asks.map((a) =
     bindSeal(() => `<span style="font:400 19px/1 Anton,Impact,sans-serif;color:var(--red)">FROM.</span><b>${esc(s.name)}</b>`, (el) => {
       done.push(p)
       const end = done.length === P.length
-      el.innerHTML = `<p class="verdict">${p.guess ? (hit(p) ? '추리 성공!' : `${esc(s.name)} 님, 완벽하게 숨었어요`) : '드디어 밝혀졌어요'}</p><button class="go" id="next">${end ? '결과 보기' : `다음은 ${esc(s.name)} 님`}</button>`
+      el.innerHTML = `<p class="verdict">${p.guess ? (hit(p) ? '추리 성공!' : `${esc(s.name)} 님, 완벽하게 숨었어요`) : '드디어 밝혀졌어요'}</p>${p.letter ? `<div class="slip mail"><i>TO. ${esc(p.name)}</i><p>${rich(p.letter)}</p><i>FROM. ${esc(s.name)}</i></div>` : ''}<button class="go" id="next">${end ? '결과 보기' : `다음은 ${esc(s.name)} 님`}</button>`
       $('next').onclick = () => (end ? finish() : guess(s))
     })
   }

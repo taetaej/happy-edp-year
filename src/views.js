@@ -29,8 +29,10 @@ export function leave() {
   M.hidden = true
   V.innerHTML = ''
   S.tab = 'home'
+  draft = null
 }
 
+let draft = null // 저장하기 전의 편지. 질문을 보내거나 다른 탭에 갔다 와도 남는다
 const NAV = [
   ['home', '홈', 'M4 11 12 4l8 7v9H4z'],
   ['care', '챙길 사람', 'M3 6h18v13H3zM3 7l9 7 9-7'],
@@ -75,7 +77,7 @@ const LOAD = {
 
 const todo = (rows) => `<div class="slip todo snowy">${rows.map(([go, a, b, now]) => `<button data-go="${go}"${now ? ' class="now"' : ''}><b>${a}</b><em>${b}</em></button>`).join('')}</div>`
 const arrow = '<svg viewBox="0 0 14 24" aria-hidden="true"><path d="M2 2l10 10L2 22"/></svg>'
-const GO = { wish: () => wish(0), survey: () => survey(), photo: () => photo(), hints: () => tab('me').then(() => $('hintbox')?.scrollIntoView()), care: () => tab('care'), note: () => tab('note'), album: () => album(), reveal: () => reveal(), admin: () => admin() }
+const GO = { wish: () => wish(0), survey: () => survey(), photo: () => photo(), hints: () => tab('me').then(() => $('hintbox')?.scrollIntoView()), care: () => tab('care'), letter: () => tab('care').then(() => $('letterbox')?.scrollIntoView()), note: () => tab('note'), album: () => album(), reveal: () => reveal(), admin: () => admin() }
 const bindGo = () => V.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => GO[b.dataset.go]()))
 
 const VIEWS = {
@@ -91,6 +93,7 @@ const VIEWS = {
     const max = m.votes[0]?.n ?? 1
     return `${top}${todo([
       ['care', '챙길 사람', !m.opened ? '봉투가 도착했어요' : m.newAnswers ? `답장 ${m.newAnswers}개 도착` : '확인했어요', !m.opened || m.newAnswers > 0],
+      ...(m.opened ? [['letter', '챙길 사람에게 편지', m.letter ? '저장했어요' : '1월 9일에 전해져요', !m.letter]] : []),
       ...(m.toAnswer ? [['note', '발신인 불명의 질문', `답장 ${m.toAnswer}개 남았어요`, true]] : []),
       ['note', '추리노트', m.guess ? '저장했어요' : m.hintsHere ? `힌트 ${m.hintsHere}개 도착` : `첫 힌트는 ${day(m.days.hints[0])}`, m.hintsHere > 0 && !m.guess],
       hints, survey, pic])}
@@ -106,7 +109,9 @@ const VIEWS = {
     return `<h2>내가 챙길 사람</h2><p class="sub">들키지 않게 몰래 챙겨주세요</p><div class="slip air snowy" style="margin-top:18px"><div class="who"><i>TO.</i><button id="peek" aria-label="누르고 있으면 이름이 보여요">${esc(d.name)}</button></div></div>
 <h3>EDP 위시 신청서</h3><div class="slip"><dl>${m.ask.wish.map((q, i) => `<dt>${q.label}</dt><dd>${rich(d.wish?.[i] || '없음')}</dd>`).join('')}</dl></div>
 <h3>익명으로 물어보기</h3><div class="slip">${d.asks.map((q) => `<div class="qa"><p><b>${esc(q.body)}</b></p><p>${q.answer ? esc(q.answer) : d.canAsk ? '답장을 기다리고 있어요' : '답장이 없었어요'}</p></div>`).join('')}
-${!d.canAsk ? (d.asks.length ? '' : '<p class="empty">질문을 보낼 수 있는 기간이 끝났어요</p>') : left > 0 ? `<div class="qa"><div class="chips">${['사이즈가 어떻게 돼요?', '이미 갖고 있는 건 뭐예요?', '무슨 색을 좋아해요?'].filter((q) => !d.asks.some((a) => a.body === q)).map((q) => `<button data-ask="${q}">${q}</button>`).join('')}</div><textarea id="draft" rows="2" maxlength="100" aria-label="질문 쓰기" placeholder="직접 써도 돼요"></textarea><div class="end"><span>${left}번 더 물어볼 수 있어요</span><button class="mini" id="send">보내기</button></div></div>` : '<p class="end">질문 3개를 모두 썼어요</p>'}</div>`
+${!d.canAsk ? (d.asks.length ? '' : '<p class="empty">질문을 보낼 수 있는 기간이 끝났어요</p>') : left > 0 ? `<div class="qa"><div class="chips">${['사이즈가 어떻게 돼요?', '이미 갖고 있는 건 뭐예요?', '무슨 색을 좋아해요?'].filter((q) => !d.asks.some((a) => a.body === q)).map((q) => `<button data-ask="${q}">${q}</button>`).join('')}</div><textarea id="draft" rows="2" maxlength="100" aria-label="질문 쓰기" placeholder="직접 써도 돼요"></textarea><div class="end"><span>${left}번 더 물어볼 수 있어요</span><button class="mini" id="send">보내기</button></div></div>` : '<p class="end">질문 3개를 모두 썼어요</p>'}</div>
+<h3 id="letterbox">챙길 사람에게 편지</h3><div class="slip">${m.phase === 'REVEAL' ? `<p class="empty keep">${d.letter ? rich(d.letter) : '편지를 안 썼어요'}</p>` : `<textarea id="letter" rows="6" maxlength="500" aria-label="편지 쓰기" placeholder="왜 이 선물을 골랐는지, 전하고 싶은 말을 적어주세요">${esc(draft ?? d.letter ?? '')}</textarea><button class="mini" id="lsave" style="margin-top:16px">편지 저장</button>`}</div>
+${m.phase === 'REVEAL' ? '' : '<p class="note">1월 9일 정체 공개 때 내 이름과 함께 모두에게 보여요. 그전까지는 나만 볼 수 있고, 몇 번이든 고칠 수 있어요.</p>'}`
   }, () => {
     bindGo()
     if ($('seal')) bindSeal(async () => {
@@ -119,6 +124,15 @@ ${!d.canAsk ? (d.asks.length ? '' : '<p class="empty">질문을 보낼 수 있�
       p.onpointerdown = p.onkeydown = see(true)
       p.onpointerup = p.onpointercancel = p.onpointerleave = p.onkeyup = p.onblur = see(false)
       p.oncontextmenu = (e) => e.preventDefault()
+    }
+    if ($('letter')) {
+      $('letter').oninput = (e) => { draft = e.target.value }
+      $('lsave').onclick = (e) => run(e.currentTarget, async () => {
+        const text = $('letter').value, r = await api('/care/letter', 'PUT', { text })
+        if (draft === text) draft = null
+        S.me.letter = !!r.letter
+        toast(r.letter ? '편지를 저장했어요' : '편지를 비웠어요')
+      })
     }
     V.querySelectorAll('[data-ask]').forEach((b) => (b.onclick = () => { $('draft').value = b.dataset.ask }))
     if ($('send')) $('send').onclick = (e) => {

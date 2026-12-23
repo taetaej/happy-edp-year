@@ -71,6 +71,7 @@ describe('처음부터 끝까지', () => {
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'REVEAL' })).s).toBe(409)
     expect((await call(who[0], '/care')).s).toBe(409)
     expect((await call(who[0], '/me/hints', 'PUT', { hints: ['a', 'b', 'c'] })).s).toBe(409)
+    expect((await call(who[0], '/care/letter', 'PUT', { text: 'x' })).s).toBe(409)
     await call(who[0], '/me/wish', 'PUT', { wish: ['선물 가람'] })
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'ACTIVE' })).s).toBe(200)
   })
@@ -113,6 +114,15 @@ describe('처음부터 끝까지', () => {
     expect((await call(w, '/me')).j.newAnswers).toBe(0)
   })
 
+  it('편지는 배정 뒤에 쓰고, 공개 전에는 쓴 사람만 본다', async () => {
+    for (const w of who) expect((await call(w, '/care/letter', 'PUT', { text: '편지 ' + w.name + '\n둘째 줄' })).s).toBe(200)
+    for (const w of who) {
+      expect((await call(w, '/care')).j.letter).toBe('편지 ' + w.name + '\n둘째 줄')
+      for (const u of ['/me', '/notes', '/reveal']) expect((await call(w, u)).text).not.toContain('편지 ')
+    }
+    expect((await call(admin(), '/admin')).text).not.toContain('편지 ')
+  })
+
   it('현황판에는 표 수만 나온다', async () => {
     for (const w of who) await call(w, '/me/guess', 'PUT', { suspect: who.find((x) => x !== w)!.id, conf: 70, why: '이유' + w.name, to: '한마디' })
     expect((await call(who[0], '/me/guess', 'PUT', { suspect: who[0].id })).s).toBe(400)
@@ -148,6 +158,8 @@ describe('처음부터 끝까지', () => {
     const seen = new Set<number>()
     while (!seen.has(p.id)) { seen.add(p.id); expect(target.get(j.people.find((x: any) => x.id === p.santa).name)).toBe(p.name); p = j.people.find((x: any) => x.id === p.santa) }
     expect(seen.size).toBe(7)
+    for (const x of j.people) expect(x.letter).toBe('편지 ' + j.people.find((y: any) => y.id === x.santa).name + '\n둘째 줄')
+    expect((await call(who[0], '/care/letter', 'PUT', { text: 'x' })).s).toBe(409)
     expect(j.survey.length).toBe(6)
     expect(j.survey[5].answers.every((a: any) => a.text === 'd')).toBe(true)
     expect(JSON.stringify(j)).not.toContain('비밀 ')

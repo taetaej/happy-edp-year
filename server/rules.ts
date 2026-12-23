@@ -34,6 +34,7 @@ const multi = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\
 const obj = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
 
 export const cleanLine = one
+export const cleanLetter = (v: unknown) => multi(v, 500)
 export const cleanWish = (v: unknown) => WISH.map((_, i) => multi(Array.isArray(v) ? v[i] : '', 500))
 
 export type Guess = { suspect: number | null; conf: number; why: string; to: string }
