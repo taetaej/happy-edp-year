@@ -186,7 +186,6 @@ button:disabled{opacity:.45;cursor:default}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .picks button{min-height:56px;border:1.5px solid var(--s2);border-radius:4px;font-weight:800;font-size:18px}
 .picks [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.check{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:10px}.check input{width:24px;height:24px;accent-color:var(--red);flex:none}
 .scroll{flex:1;overflow:hidden auto;margin:0 -18px;padding:8px 18px 28px}
 .scroll h2{margin:4px 0 18px;font-size:29px;line-height:1.24;letter-spacing:-.02em}
 .scroll h3{margin:26px 0 10px;font-size:19px}

@@ -4,7 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { COOKIE, MAX_AGE_SEC, MAX_FAILS, PIN_RE, hashPin, issue, lockMinutes, read, verifyPin } from './auth.js'
 import { PHASES, db, getPhase, roster, type Phase } from './db.js'
 import { makeCycle } from './matching.js'
-import { HINT_DAYS, LAST_DAY, MAX_ASKS, OPEN_DAY, REVEAL_DAY, SURVEY, WISH, cleanGuess, cleanLine, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
+import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLine, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
 
 type Me = { id: number; name: string; admin: boolean }
 type Env = { Variables: { me: Me } }
@@ -116,7 +116,7 @@ app.get('/me', async (c) => {
   const votes = all.map((x) => ({ id: x.id, name: x.name, n: all.filter((y) => y.guess?.suspect === x.id).length })).filter((x) => x.n)
   return c.json({
     id: p.id, name: p.name, no: p.no, admin: me.admin, phase, today: day,
-    days: { hints: HINT_DAYS, last: LAST_DAY, reveal: REVEAL_DAY },
+    days: { wish: WISH_DAY, hints: HINT_DAYS, last: LAST_DAY, reveal: REVEAL_DAY },
     players: all.map(({ id, name, no }) => ({ id, name, no })),
     ask: { wish: WISH, survey: SURVEY },
     wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened,
@@ -267,9 +267,7 @@ app.get('/reveal', async (c) => {
   const survey = SURVEY.map((s, i) => {
     const got = all.filter((p) => p.survey && p.survey.a[i] !== '' && p.survey.a[i] !== null)
     if (s.kind === 'pick') return { ...s, votes: all.map((p) => ({ name: p.name, n: got.filter((x) => x.survey!.a[i] === p.id).length })).filter((x) => x.n).sort((a, b) => b.n - a.n) }
-    // 한 명만 이름을 가리면 누군지 바로 드러난다. 그래서 한 명이라도 익명을 고르면 모두의 이름을 뺀다
-    const hide = !!s.secret && got.some((p) => p.survey!.secret)
-    return { ...s, hide, answers: shuffle(got.map((p) => ({ text: String(p.survey!.a[i]), name: hide ? null : p.name }))) }
+    return { ...s, answers: shuffle(got.map((p) => ({ text: String(p.survey!.a[i]), name: p.name }))) }
   })
   return c.json({
     survey,
@@ -283,10 +281,12 @@ app.get('/reveal', async (c) => {
 })
 
 // ── 운영 (ADMIN_NAME 한 명만). 짝에 관한 내용은 여기서도 보내지 않는다 ──
+/** 친구가 한 명이라도 비번을 정했으면 진짜 내용이 있다고 보고 전체 초기화를 막는다 */
+const friendsIn = (all: Player[]) => all.some((p) => p.pin && !isAdmin(p.name))
 app.get('/admin', async (c) => {
   const all = await players()
   return c.json({
-    phase: await getPhase(), today: today(), canReset: today() < OPEN_DAY,
+    phase: await getPhase(), today: today(), canReset: !friendsIn(all),
     ready: all.every((p) => p.wish?.[0]),
     people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, survey: surveyDone(p.survey), photo: p.photo })),
   })
@@ -320,7 +320,7 @@ app.post('/admin/reset-pin', async (c) => {
   return c.json({ ok: true })
 })
 app.post('/admin/reset-all', async (c) => {
-  if (today() >= OPEN_DAY) return bad(c, '친구들이 쓰기 시작해서 이제 초기화할 수 없어요', 409)
+  if (friendsIn(await players())) return bad(c, '친구들이 쓰기 시작해서 초기화할 수 없어요', 409)
   if ((await body(c)).confirm !== '초기화') return bad(c, '초기화라고 적어주세요')
   const q = await db()
   await q(`delete from questions`)

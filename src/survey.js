@@ -7,18 +7,16 @@ const home = () => { closeLayer(); enter() }
 // ── EDP 기억력 조사: 넘길 때마다 저장 ──
 export function survey() {
   const Q = S.me.ask.survey
-  const v = { a: Q.map((_, i) => S.me.survey?.a?.[i] ?? null), secret: !!S.me.survey?.secret }
+  const v = { a: Q.map((_, i) => S.me.survey?.a?.[i] ?? null) }
   const firstEmpty = v.a.findIndex((x) => x === null || x === '')
   show(firstEmpty > 0 ? firstEmpty : 0)
   function show(n) {
     const q = Q[n], last = n === Q.length - 1
     layer(`<div class="top"><button id="prev">${n ? '이전' : '닫기'}</button><b>${n + 1} / ${Q.length}</b></div>
 <div class="slip" id="paper"><div class="cap"><b>EDP 기억력 조사</b><span>1월 9일에 다같이 열어요</span></div><h2>${q.q}</h2><p>${q.kind === 'pick' ? '한 명만 골라주세요' : '생각나는 대로 짧게 써도 돼요'}</p>
-${q.kind === 'pick' ? `<div class="picks">${others().map((p) => `<button data-p="${p.id}" aria-pressed="${v.a[n] === p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<textarea id="w" rows="3" maxlength="120" aria-label="${q.q}">${esc(v.a[n] ?? '')}</textarea>`}
-${q.secret ? `<label class="check"><input type="checkbox" id="sec"${v.secret ? ' checked' : ''}><span><b>끝까지 익명으로</b><br>한 명이라도 고르면 이 질문은 모두의 이름을 숨겨요</span></label>` : ''}</div>
+${q.kind === 'pick' ? `<div class="picks">${others().map((p) => `<button data-p="${p.id}" aria-pressed="${v.a[n] === p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<textarea id="w" rows="3" maxlength="120" aria-label="${q.q}">${esc(v.a[n] ?? '')}</textarea>`}</div>
 <button class="go" id="next">${last ? '제출하기' : '다음'}</button>`)
     if ($('w')) $('w').oninput = (e) => { v.a[n] = e.target.value }
-    if ($('sec')) $('sec').onchange = (e) => { v.secret = e.target.checked }
     $('layer').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => {
       v.a[n] = +b.dataset.p
       for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b)

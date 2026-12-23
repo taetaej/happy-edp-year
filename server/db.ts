@@ -63,6 +63,8 @@ async function migrate(q: Query) {
   )`)
   await q(`create table if not exists settings (key text primary key, value text not null)`)
   await q(`insert into settings (key, value) values ('phase', 'READY') on conflict do nothing`)
+  // 질문이 7개이던 때 저장한 답에서 뺀 질문(6번)의 답을 지운다
+  await q(`update players set survey = survey #- '{a,5}' where jsonb_array_length(survey->'a') = 7`)
   const names = roster()
   if (names.length < 3) throw new Error('ROSTER 에 참가자를 3명 이상 넣어 주세요')
   for (const n of names) await q(`insert into players (name) values ($1) on conflict (name) do nothing`, [n])

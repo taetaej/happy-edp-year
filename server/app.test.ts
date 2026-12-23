@@ -123,7 +123,7 @@ describe('처음부터 끝까지', () => {
   it('공개 전에는 짝, 남의 사진, 조사 답이 새지 않는다', async () => {
     for (const w of who) {
       expect((await call(w, '/me/photo', 'PUT', { photo: JPG })).s).toBe(200)
-      await call(w, '/me/survey', 'PUT', { a: ['장면 ' + w.name, who.find((x) => x !== w)!.id, who.find((x) => x !== w)!.id, 'b', 'c', '비밀 ' + w.name, 'd'], secret: w === who[2] })
+      await call(w, '/me/survey', 'PUT', { a: ['장면 ' + w.name, who.find((x) => x !== w)!.id, who.find((x) => x !== w)!.id, 'b', 'c', '비밀 ' + w.name, 'd'] })
     }
     expect((await call(who[0], '/me/photo', 'PUT', { photo: 'data:image/svg+xml;base64,PHN2Zz4=' })).s).toBe(400)
     expect((await call(who[0], `/photo/${who[1].id}`)).s).toBe(403)
@@ -135,11 +135,11 @@ describe('처음부터 끝까지', () => {
     expect((await call(who[0], '/me')).j.count.survey).toBe(7)
   })
 
-  it('12월 27일부터는 전체 초기화를 막는다', async () => {
+  it('친구가 들어와 있으면 전체 초기화를 막는다', async () => {
     expect((await call(admin(), '/admin/reset-all', 'POST', { confirm: '초기화' })).s).toBe(409)
   })
 
-  it('공개하면 한 바퀴로 이어지고, 익명 질문에는 이름이 없다', async () => {
+  it('공개하면 한 바퀴로 이어지고, 뺀 질문의 답은 어디에도 없다', async () => {
     process.env.EDP_TODAY = '2027-01-09'
     expect((await call(admin(), '/admin/phase', 'POST', { to: 'REVEAL' })).s).toBe(200)
     const { j } = await call(who[0], '/reveal')
@@ -147,15 +147,23 @@ describe('처음부터 끝까지', () => {
     const seen = new Set<number>()
     while (!seen.has(p.id)) { seen.add(p.id); expect(target.get(j.people.find((x: any) => x.id === p.santa).name)).toBe(p.name); p = j.people.find((x: any) => x.id === p.santa) }
     expect(seen.size).toBe(7)
-    expect(j.survey[5].answers.every((a: any) => a.name === null)).toBe(true)
+    expect(j.survey.length).toBe(6)
+    expect(j.survey[5].answers.every((a: any) => a.text === 'd')).toBe(true)
+    expect(JSON.stringify(j)).not.toContain('비밀 ')
     expect(j.survey[0].answers.every((a: any) => a.text === '장면 ' + a.name)).toBe(true)
     expect((await call(who[0], `/photo/${who[1].id}`)).r.headers.get('content-type')).toBe('image/jpeg')
     expect((await call(who[0], '/me/guess', 'PUT', { suspect: who[1].id })).s).toBe(409)
     expect((await call(who[0], '/care/ask', 'POST', { text: 'x' })).s).toBe(409)
   })
 
-  it('테스트 기간에는 전체 초기화가 된다', async () => {
-    process.env.EDP_TODAY = '2026-12-24'
+  it('운영자 혼자일 때만 전체 초기화가 된다', async () => {
+    const boss = admin()
+    for (const w of who.filter((x) => x !== boss)) {
+      expect((await call(boss, '/admin')).j.canReset).toBe(false)
+      expect((await call(boss, '/admin/reset-all', 'POST', { confirm: '초기화' })).s).toBe(409)
+      await call(boss, '/admin/reset-pin', 'POST', { id: w.id })
+    }
+    expect((await call(boss, '/admin')).j.canReset).toBe(true)
     expect((await call(admin(), '/admin/reset-all', 'POST', { confirm: 'x' })).s).toBe(400)
     expect((await call(admin(), '/admin/reset-all', 'POST', { confirm: '초기화' })).s).toBe(200)
     expect((await call(who[0], '/me')).s).toBe(401)

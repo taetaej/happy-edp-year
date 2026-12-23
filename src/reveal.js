@@ -29,7 +29,7 @@ export async function album() {
 }
 const votes = (v) => (v.length ? `<div class="slip">${v.map((x) => `<div class="vote${x.n === v[0].n ? ' top' : ''}"><b>${esc(x.name)}</b><i style="width:${(x.n / v[0].n) * 100}%"></i><b>${x.n}표</b></div>`).join('')}</div>` : '<div class="slip"><p class="empty">아무도 답하지 않았어요</p></div>')
 const memos = (s) => (!s.answers.length ? '<div class="slip"><p class="empty">아무도 답하지 않았어요</p></div>'
-  : `${s.answers.map((a) => `<div class="slip memo"><p>${esc(a.text)}</p>${a.name ? `<button class="tape" aria-label="이름 보기">${esc(a.name)}</button>` : ''}</div>`).join('')}${s.hide ? '<p class="note">이 질문은 끝까지 익명이에요.</p>' : '<button class="plain" id="all" style="margin-top:14px">이름 모두 보기</button>'}`)
+  : `${s.answers.map((a) => `<div class="slip memo"><p>${esc(a.text)}</p><button class="tape" aria-label="이름 보기">${esc(a.name)}</button></div>`).join('')}<button class="plain" id="all" style="margin-top:14px">이름 모두 보기</button>`)
 
 // ── 정체 공개: 밝혀진 마니또가 다음 주인공. 한 바퀴 돌면 끝 ──
 export async function reveal() {

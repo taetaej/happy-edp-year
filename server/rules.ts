@@ -1,5 +1,5 @@
 // 날짜, 질문, 글자 수 같은 규칙은 여기 한 곳에 둔다. 화면에는 /api/me 로 내려보낸다.
-export const OPEN_DAY = '2026-12-27' // 이 날부터는 전체 초기화를 막는다
+export const WISH_DAY = '2026-12-26' // 위시 작성 기한. 안내만 하고 막지는 않는다 (배정은 운영자가 직접 누른다)
 export const HINT_DAYS = ['2027-01-02', '2027-01-05', '2027-01-07'] as const
 export const LAST_DAY = '2027-01-08' // 익명 질문, 기억력 조사 마지막 날
 export const REVEAL_DAY = '2027-01-09'
@@ -12,14 +12,13 @@ export const WISH = [
   { label: '이건 사양할게요', help: '이미 있거나 못 쓰는 걸 알려주세요.', hold: '예: 향 강한 것, 견과류' },
 ] as const
 
-/** pick = 친구 고르기, text = 한 줄. secret = 익명을 고를 수 있는 질문 */
-export const SURVEY: readonly { q: string; kind: 'pick' | 'text'; secret?: boolean }[] = [
+/** pick = 친구 고르기, text = 한 줄 */
+export const SURVEY: readonly { q: string; kind: 'pick' | 'text' }[] = [
   { q: 'EDP 하면 제일 먼저 떠오르는 장면은?', kind: 'text' },
   { q: '우리 중 그때랑 제일 안 변한 사람은?', kind: 'pick' },
   { q: '그때는 상상도 못 했는데, 제일 많이 변한 사람은?', kind: 'pick' },
   { q: '아직도 생각하면 웃긴 사건은?', kind: 'text' },
   { q: '그때 우리가 맨날 가던 곳, 맨날 먹던 것은?', kind: 'text' },
-  { q: '이제는 말할 수 있다! 그때 못 했던 말은?', kind: 'text', secret: true },
   { q: '그때로 하루만 돌아가면 다같이 뭐 할래?', kind: 'text' },
 ]
 
@@ -49,13 +48,13 @@ export function cleanGuess(v: unknown, others: readonly number[]): Guess {
   }
 }
 
-export type Survey = { a: (string | number | null)[]; secret: boolean }
+export type Survey = { a: (string | number | null)[] }
 export function cleanSurvey(v: unknown, others: readonly number[]): Survey {
   const o = obj(v)
-  const a = Array.isArray(o.a) ? o.a : []
+  let a: unknown[] = Array.isArray(o.a) ? o.a : []
+  if (a.length === 7) a = a.filter((_, i) => i !== 5) // 질문이 7개이던 예전 화면에서 보낸 답: 뺀 질문(6번)의 답은 버린다
   return {
     a: SURVEY.map((s, i) => (s.kind === 'text' ? one(a[i], 120) : typeof a[i] === 'number' && others.includes(a[i]) ? a[i] : null)),
-    secret: o.secret === true,
   }
 }
 export const surveyDone = (s: Survey | null) => !!s && s.a.every((x) => x !== '' && x !== null)

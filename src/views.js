@@ -86,8 +86,8 @@ const VIEWS = {
     const hints = ['hints', '나에 대한 힌트', `${hintN} / 3`, hintN < 3]
     const top = `<h2>${esc(m.name)} 님</h2><div class="dday"><strong${dday(m.today, m.days.reveal).length > 4 ? ' class="long"' : ''}>${dday(m.today, m.days.reveal)}</strong><span>정체 공개<br>${dayw(m.days.reveal)}</span></div>`
     if (closed) return `${top}<button class="slip big snowy" data-go="album"><span><b>EDP 추억 모음</b>기억력 조사 결과와 옛날 사진</span>${arrow}</button><button class="slip big" data-go="reveal"><span><b>내 마니또는 누구였을까</b>한 명씩 봉투를 열어요</span>${arrow}</button>`
-    if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : '쓰러 가기', !m.wish?.[0]], survey, pic, hints])}
-<h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">모두가 위시를 쓰면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>`
+    if (m.phase === 'READY') return `${top}${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]], survey, pic, hints])}
+<h3>챙길 사람은 언제 정해져요?</h3><div class="slip"><p class="empty">${m.today <= m.days.wish ? `위시는 ${day(m.days.wish)}까지 써주세요. ` : ''}모두 쓰고 나면 정해져요. 지금 ${m.count.all}명 중 <b>${m.count.wish}명</b>이 썼어요.</p></div>`
     const max = m.votes[0]?.n ?? 1
     return `${top}${todo([
       ['care', '챙길 사람', !m.opened ? '봉투가 도착했어요' : m.newAnswers ? `답장 ${m.newAnswers}개 도착` : '확인했어요', !m.opened || m.newAnswers > 0],
@@ -99,7 +99,7 @@ const VIEWS = {
 
   care: [(d) => {
     const m = S.me
-    if (m.phase === 'READY') return `<h2>아직 정해지지<br>않았어요</h2><p class="sub">모두가 위시를 쓰면 여기에 봉투가 도착해요</p><div style="margin-top:28px">${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : '쓰러 가기', !m.wish?.[0]]])}</div><p class="note">${m.count.all}명 중 ${m.count.wish}명이 위시를 썼어요.</p>`
+    if (m.phase === 'READY') return `<h2>아직 정해지지<br>않았어요</h2><p class="sub">모두 위시를 쓰고 나면 여기에 봉투가 도착해요</p><div style="margin-top:28px">${todo([['wish', '내 위시', m.wish?.[0] ? '접수 완료' : m.today <= m.days.wish ? `${day(m.days.wish)}까지` : '쓰러 가기', !m.wish?.[0]]])}</div><p class="note">${m.count.all}명 중 ${m.count.wish}명이 위시를 썼어요.</p>`
     if (!m.opened) return `<h2>챙길 사람이<br>정해졌어요</h2><p class="sub">주변에 보는 사람이 없는지 확인하세요</p>${sealed('EDP 스티커를 꾹 누르세요')}`
     if (!d) return null
     const left = d.max - d.asks.length
