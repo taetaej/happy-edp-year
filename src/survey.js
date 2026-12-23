@@ -1,5 +1,5 @@
 import { $, api, esc, run, toast } from './ui.js'
-import { S, others } from './state.js'
+import { S, call, full, others } from './state.js'
 import { closeLayer, enter, layer } from './views.js'
 
 const home = () => { closeLayer(); enter() }
@@ -14,7 +14,7 @@ export function survey() {
     const q = Q[n], last = n === Q.length - 1
     layer(`<div class="top"><button id="prev">${n ? '이전' : '닫기'}</button><b>${n + 1} / ${Q.length}</b></div>
 <div class="slip" id="paper"><div class="cap"><b>EDP 기억력 조사</b><span>1월 9일에 다같이 열어요</span></div><h2>${q.q}</h2><p>${q.kind === 'pick' ? '한 명만 골라주세요' : '생각나는 대로 짧게 써도 돼요'}</p>
-${q.kind === 'pick' ? `<div class="picks">${others().map((p) => `<button data-p="${p.id}" aria-pressed="${v.a[n] === p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<textarea id="w" rows="3" maxlength="120" aria-label="${q.q}">${esc(v.a[n] ?? '')}</textarea>`}</div>
+${q.kind === 'pick' ? `<div class="picks">${others().map((p) => `<button data-p="${p.id}" aria-pressed="${v.a[n] === p.id}">${full(p.name)}</button>`).join('')}</div>` : `<textarea id="w" rows="3" maxlength="120" aria-label="${q.q}">${esc(v.a[n] ?? '')}</textarea>`}</div>
 <button class="go" id="next">${last ? '제출하기' : '다음'}</button>`)
     if ($('w')) $('w').oninput = (e) => { v.a[n] = e.target.value }
     $('layer').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => {
@@ -56,7 +56,7 @@ async function shrink(file) {
 export function photo(v = Date.now()) {
   const has = S.me.photo
   layer(`<div class="top"><button id="prev">닫기</button></div><div class="scroll"><h2>옛날 사진 한 장</h2>
-${has ? `<figure class="post"><img src="/api/photo/${S.me.id}?${v}" alt="내가 올린 옛날 사진"><figcaption>FROM. ${esc(S.me.name)}<button class="plain" id="del">지우기</button></figcaption></figure>` : '<div class="slip"><p class="empty">우리가 같이 나온 사진이면 제일 좋아요. 1월 9일까지는 나만 볼 수 있어요.</p></div>'}</div>
+${has ? `<figure class="post"><img src="/api/photo/${S.me.id}?${v}" alt="내가 올린 옛날 사진"><figcaption><span>FROM. ${call(S.me.name)}</span><button class="plain" id="del">지우기</button></figcaption></figure>` : '<div class="slip"><p class="empty">우리가 같이 나온 사진이면 제일 좋아요. 1월 9일까지는 나만 볼 수 있어요.</p></div>'}</div>
 <label class="go file">${has ? '다른 사진으로 바꾸기' : '사진 고르기'}<input type="file" id="f" accept="image/*"></label>`)
   $('prev').onclick = home
   $('f').onchange = (e) => {

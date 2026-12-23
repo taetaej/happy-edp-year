@@ -34,6 +34,13 @@ const multi = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\
 const obj = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
 
 export const cleanLine = one
+/** 관찰 일지 5칸: 키워드 3개(# 를 붙여 써도 된다), 영화, 노래. 칸마다 이유 한 줄 */
+export type Report = { t: string; why: string }[]
+export const cleanReport = (v: unknown): Report =>
+  [0, 1, 2, 3, 4].map((i) => {
+    const o = obj(Array.isArray(v) ? v[i] : null)
+    return { t: i < 3 ? one(typeof o.t === 'string' ? o.t.replace(/^[\s#]+/, '') : '', 12) : one(o.t, 40), why: one(o.why, 100) }
+  })
 export const cleanLetter = (v: unknown) => multi(v, 500)
 export const cleanWish = (v: unknown) => WISH.map((_, i) => multi(Array.isArray(v) ? v[i] : '', 500))
 

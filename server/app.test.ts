@@ -134,6 +134,29 @@ describe('처음부터 끝까지', () => {
     expect((await call(admin(), '/admin')).text).not.toContain('편지 ')
   })
 
+  it('관찰 일지도 공개 전에는 쓴 사람만 본다', async () => {
+    for (const w of who) {
+      const r = await call(w, '/care/report', 'PUT', { report: [{ t: '# 키워드' + w.name, why: '이유다' }, { t: '' }, null, { t: '영화' }] })
+      expect(r.j.report).toEqual([{ t: '키워드' + w.name, why: '이유다' }, { t: '', why: '' }, { t: '', why: '' }, { t: '영화', why: '' }, { t: '', why: '' }])
+    }
+    for (const w of who) {
+      expect((await call(w, '/care')).j.report[0].t).toBe('키워드' + w.name)
+      expect((await call(w, '/me')).j.report).toBe(2)
+      for (const u of ['/me', '/notes', '/reveal', '/admin']) expect((await call(w, u)).text).not.toContain('키워드' + w.name)
+    }
+  })
+
+  it('닉네임은 겹칠 수 없고 비우면 실명으로 돌아간다', async () => {
+    expect((await call(who[0], '/me/nick', 'PUT', { nick: '  눈사람 ' })).j.nick).toBe('눈사람')
+    expect((await call(who[1], '/me/nick', 'PUT', { nick: '눈사람' })).s).toBe(409)
+    expect((await call(who[1], '/me/nick', 'PUT', { nick: who[2].name })).s).toBe(409)
+    expect((await call(who[1], '/me')).j.players.find((p: any) => p.id === who[0].id).nick).toBe('눈사람')
+    expect((await call(null, '/players')).j.find((p: any) => p.id === who[0].id).nick).toBe('눈사람')
+    await call(who[0], '/me/nick', 'PUT', { nick: '' })
+    expect((await call(who[0], '/me')).j.nick).toBe(null)
+    expect((await call(null, '/me/nick', 'PUT', { nick: 'x' })).s).toBe(401)
+  })
+
   it('현황판에는 표 수만 나온다', async () => {
     for (const w of who) await call(w, '/me/guess', 'PUT', { suspect: who.find((x) => x !== w)!.id, conf: 70, why: '이유' + w.name, to: '한마디' })
     expect((await call(who[0], '/me/guess', 'PUT', { suspect: who[0].id })).s).toBe(400)
@@ -171,6 +194,8 @@ describe('처음부터 끝까지', () => {
     expect(seen.size).toBe(7)
     for (const x of j.people) expect(x.letter).toBe('편지 ' + j.people.find((y: any) => y.id === x.santa).name + '\n둘째 줄')
     expect((await call(who[0], '/care/letter', 'PUT', { text: 'x' })).s).toBe(409)
+    for (const x of j.people) expect(x.report[0].t).toBe('키워드' + j.people.find((y: any) => y.id === x.santa).name)
+    expect((await call(who[0], '/care/report', 'PUT', { report: [] })).s).toBe(409)
     expect(j.survey.length).toBe(6)
     expect(j.survey[5].answers.every((a: any) => a.text === 'd')).toBe(true)
     expect(JSON.stringify(j)).not.toContain('비밀 ')

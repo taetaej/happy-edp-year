@@ -1,5 +1,6 @@
 import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut } from './ui.js'
-import { S, refresh } from './state.js'
+import { S, call, refresh, withReal } from './state.js'
+import { askNick } from './nick.js'
 import { snow } from './snow.js'
 import { closeLayer, enter, leave } from './views.js'
 import { wish } from './wish.js'
@@ -71,7 +72,7 @@ async function key(k) {
   }
   if (!p.hasPin && first !== pin) { wrong('두 번이 달라요. 처음부터 다시 정해주세요'); $('pint').textContent = '비밀번호를 정해주세요'; return }
   busy = true
-  const me = run
+  const me = run, fresh = !p.hasPin
   try {
     await api(p.hasPin ? '/auth/login' : '/auth/setup', 'POST', { id: p.id, pin })
     p.hasPin = true
@@ -80,7 +81,13 @@ async function key(k) {
     if (e.status === 409) { p.hasPin = true; askPin() }
     return wrong(e.message)
   }
-  if (me === run) openLetter()
+  if (me !== run) return
+  if (fresh && !S.me.nick) {
+    await askNick()
+    p.nick = S.me.nick
+    envs[sel].querySelector('.to').outerHTML = label(p)
+  }
+  openLetter()
 }
 const LETTER = {
   READY: ['누군가 몰래 당신을 챙기게 될 거예요. 그게 누구인지는 1월 9일에 밝혀져요.'],
@@ -98,7 +105,7 @@ async function openLetter() {
   e.classList.add('pop'); await wait(660); if (!on()) return
   e.classList.add('rise'); await wait(600); if (!on()) return
   const s = $('sheet'), lh = h - 20, end = Math.min(H - 150, 500)
-  $('who').textContent = S.me.name
+  $('who').innerHTML = call(S.me.name)
   $('lettertext').textContent = LETTER[S.me.phase][0]
   $('dd').textContent = dday(S.me.today, S.me.days.reveal)
   $('again').textContent = S.me.wish?.[0] || S.me.phase === 'REVEAL' ? '들어가기' : '위시 쓰러 가기'
@@ -121,6 +128,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && !busy) reset()
 })
 
+const label = (p) => `<span class="to${p.nick?.length > 5 ? ' long' : ''}"><i>TO.</i><span>${withReal(p.nick, p.name)}</span></span>`
 async function door() {
   try {
     people = await api('/players')
@@ -130,7 +138,7 @@ async function door() {
     return
   }
   $('lead').textContent = '본인 봉투를 골라주세요'
-  stack.innerHTML = people.map((p, i) => `<div class="env" style="z-index:${i + 1}">${envBack()}<button class="face" data-i="${i}" aria-label="${esc(p.name)} 봉투"><span class="to"><i>TO.</i>${esc(p.name)}</span><span class="no">No.${p.no}</span><span class="extra"><span class="lines"></span><span class="stamp"><svg viewBox="0 0 100 124"><use href="#st"/></svg></span><svg class="mark" viewBox="0 0 150 70"><use href="#mk"/></svg></span></button></div>`).join('')
+  stack.innerHTML = people.map((p, i) => `<div class="env" style="z-index:${i + 1}">${envBack()}<button class="face" data-i="${i}" aria-label="${esc(p.nick ? `${p.nick}, ${p.name}` : p.name)} 봉투">${label(p)}<span class="no">No.${p.no}</span><span class="extra"><span class="lines"></span><span class="stamp"><svg viewBox="0 0 100 124"><use href="#st"/></svg></span><svg class="mark" viewBox="0 0 150 70"><use href="#mk"/></svg></span></button></div>`).join('')
   envs = [...stack.children]
   lay()
 }

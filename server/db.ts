@@ -49,6 +49,7 @@ async function migrate(q: Query) {
   )`)
   // 누가 누구를 챙기는지. 어떤 화면에도 이 표 전체를 보내지 않는다 (정체 공개 뒤의 /reveal 만 예외)
   await q(`alter table players add column if not exists letter text`)
+  await q(`alter table players add column if not exists report jsonb, add column if not exists nick text`)
   await q(`create table if not exists pairs (
     santa_id int primary key references players(id),
     target_id int not null unique references players(id),

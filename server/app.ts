@@ -4,7 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { COOKIE, MAX_AGE_SEC, MAX_FAILS, PIN_RE, hashPin, issue, lockMinutes, read, verifyPin } from './auth.js'
 import { PHASES, db, getPhase, roster, type Phase } from './db.js'
 import { makeCycle } from './matching.js'
-import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanParty, cleanSurvey, cleanWish, surveyDone, today, type Guess, type Survey } from './rules.js'
+import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanParty, cleanSurvey, cleanReport, cleanWish, surveyDone, today, type Guess, type Report, type Survey } from './rules.js'
 
 type Me = { id: number; name: string; admin: boolean }
 type Env = { Variables: { me: Me } }
@@ -34,19 +34,19 @@ async function getParty() {
 }
 const isAdmin = (name: string) => !!process.env.ADMIN_NAME && name === process.env.ADMIN_NAME.trim()
 
-type Player = { id: number; name: string; wish: string[] | null; hints: string[]; guess: Guess | null; survey: Survey | null; opened: boolean; pin: boolean; photo: boolean; letter: boolean }
+type Player = { id: number; name: string; wish: string[] | null; hints: string[]; guess: Guess | null; survey: Survey | null; opened: boolean; pin: boolean; photo: boolean; letter: boolean; report: Report | null; nick: string | null }
 /** 봉투 번호와 화면 순서가 늘 같도록 가나다순으로 준다. 사진 원본은 무거워서 있는지만 본다 */
 async function players(): Promise<(Player & { no: number })[]> {
   const q = await db()
   const rows = await q<Player>(
-    `select id, name, wish, hints, guess, survey, opened_at is not null as opened, pin_hash is not null as pin, photo is not null as photo, letter is not null as letter from players where name = any($1)`,
+    `select id, name, wish, hints, guess, survey, opened_at is not null as opened, pin_hash is not null as pin, photo is not null as photo, letter is not null as letter, report, nick from players where name = any($1)`,
     [roster()],
   )
   return rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((p, i) => ({ ...p, no: i + 1 }))
 }
 
 // ── 로그인 ──────────────────────────────────────────────
-app.get('/players', async (c) => c.json((await players()).map((p) => ({ id: p.id, name: p.name, no: p.no, hasPin: p.pin }))))
+app.get('/players', async (c) => c.json((await players()).map((p) => ({ id: p.id, name: p.name, nick: p.nick, no: p.no, hasPin: p.pin }))))
 
 const login = (c: Context, id: number, v: number) =>
   setCookie(c, COOKIE, issue(id, v), { httpOnly: true, sameSite: 'Lax', secure: !!process.env.VERCEL, path: '/', maxAge: MAX_AGE_SEC })
@@ -124,9 +124,9 @@ app.get('/me', async (c) => {
     id: p.id, name: p.name, no: p.no, admin: me.admin, phase, today: day,
     days: { wish: WISH_DAY, hints: HINT_DAYS, last: LAST_DAY, reveal: REVEAL_DAY },
     party: await getParty(), host: process.env.ADMIN_NAME?.trim() ?? '',
-    players: all.map(({ id, name, no }) => ({ id, name, no })),
+    players: all.map(({ id, name, nick, no }) => ({ id, name, nick, no })),
     ask: { wish: WISH, survey: SURVEY },
-    wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened, letter: p.letter,
+    wish: p.wish, hints: p.hints, guess: p.guess, survey: p.survey, surveyDone: surveyDone(p.survey), photo: p.photo, opened: p.opened, letter: p.letter, report: filled(p.report), nick: p.nick,
     hintsHere: active ? HINT_DAYS.filter((d) => d <= day).length : 0,
     toAnswer: n.to_answer, newAnswers: n.new_answers,
     votes: active ? votes.sort((a, b) => b.n - a.n) : [],
@@ -139,6 +139,16 @@ const save = async (id: number, col: 'wish' | 'hints' | 'guess' | 'survey', v: u
   await q(`update players set ${col} = $2::jsonb where id = $1`, [id, JSON.stringify(v)])
 }
 
+// 닉네임. 비우면 다시 실명으로 보인다. 헷갈리지 않게 남의 닉네임이나 이름은 못 쓴다
+app.put('/me/nick', async (c) => {
+  const me = c.get('me')
+  const nick = cleanLine((await body(c)).nick, 10)
+  const same = (x: string | null) => x?.toLowerCase() === nick.toLowerCase()
+  if (nick && (await players()).some((p) => p.id !== me.id && (same(p.nick) || same(p.name)))) return bad(c, '이미 쓰고 있는 이름이에요', 409)
+  const q = await db()
+  await q(`update players set nick = $2 where id = $1`, [me.id, nick && nick !== me.name ? nick : null])
+  return c.json({ nick: nick !== me.name ? nick : '' })
+})
 app.put('/me/wish', async (c) => {
   const wish = cleanWish((await body(c)).wish)
   if (!wish[0]) return bad(c, '받고 싶은 것을 하나만이라도 적어주세요')
@@ -201,10 +211,11 @@ app.get('/photo/:id', async (c) => {
 })
 
 // ── 챙길 사람 ───────────────────────────────────────────
+const filled = (r: Report | null) => (r ?? []).filter((x) => x.t).length
 type Q = { id: number; body: string; answer: string | null }
 async function care(id: number) {
   const q = await db()
-  const [t] = await q<{ name: string; wish: string[] | null; letter: string | null }>(`select p.name, p.wish, s.letter from pairs x join players p on p.id = x.target_id join players s on s.id = x.santa_id where x.santa_id = $1`, [id])
+  const [t] = await q<{ name: string; wish: string[] | null; letter: string | null; report: Report | null }>(`select p.name, p.wish, s.letter, s.report from pairs x join players p on p.id = x.target_id join players s on s.id = x.santa_id where x.santa_id = $1`, [id])
   const asks = await q<Q>(`select id, body, answer from questions where santa_id = $1 order by id`, [id])
   return { ...t, asks, max: MAX_ASKS, canAsk: today() <= LAST_DAY && (await getPhase()) === 'ACTIVE' }
 }
@@ -231,6 +242,13 @@ app.put('/care/letter', async (c) => {
   const q = await db()
   await q(`update players set letter = $2 where id = $1`, [id, letter || null])
   return c.json({ letter })
+})
+app.put('/care/report', async (c) => {
+  if ((await getPhase()) !== 'ACTIVE') return bad(c, '지금은 관찰 일지를 쓸 수 없어요', 409)
+  const report = cleanReport((await body(c)).report)
+  const q = await db()
+  await q(`update players set report = $2::jsonb where id = $1`, [c.get('me').id, JSON.stringify(report)])
+  return c.json({ report })
 })
 app.post('/care/ask', async (c) => {
   const id = c.get('me').id
@@ -294,6 +312,7 @@ app.get('/reveal', async (c) => {
       id: p.id, name: p.name, no: p.no, guess: p.guess,
       santa: pairs.find((x) => x.target_id === p.id)?.santa_id,
       letter: letters.find((l) => l.id === pairs.find((x) => x.target_id === p.id)?.santa_id)?.letter ?? null, // 내 마니또가 나에게 쓴 편지
+      report: all.find((s) => s.id === pairs.find((x) => x.target_id === p.id)?.santa_id)?.report ?? null, // 내 마니또가 쓴 관찰 일지
       asks: asks.filter((a) => a.santa_id === pairs.find((x) => x.target_id === p.id)?.santa_id).map((a) => ({ body: a.body, answer: a.answer })),
     })),
   })
@@ -308,7 +327,7 @@ app.get('/admin', async (c) => {
     party: await getParty(),
     phase: await getPhase(), today: today(), canReset: !friendsIn(all),
     ready: all.every((p) => p.wish?.[0]),
-    people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, survey: surveyDone(p.survey), photo: p.photo })),
+    people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, report: filled(p.report), survey: surveyDone(p.survey), photo: p.photo })),
   })
 })
 app.post('/admin/phase', async (c) => {
@@ -352,6 +371,6 @@ app.post('/admin/reset-all', async (c) => {
   await q(`delete from questions`)
   await q(`delete from pairs`)
   await q(`update settings set value = 'READY' where key = 'phase'`)
-  await q(`update players set pin_hash = null, failed_attempts = 0, locked_until = null, session_version = session_version + 1, wish = null, hints = '["","",""]', guess = null, survey = null, photo = null, letter = null, opened_at = null`)
+  await q(`update players set pin_hash = null, failed_attempts = 0, locked_until = null, session_version = session_version + 1, wish = null, hints = '["","",""]', guess = null, survey = null, photo = null, letter = null, report = null, nick = null, opened_at = null`)
   return c.json({ ok: true })
 })
