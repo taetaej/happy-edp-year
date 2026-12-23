@@ -2,9 +2,10 @@ import { Hono, type Context, type Next } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { COOKIE, MAX_AGE_SEC, MAX_FAILS, PIN_RE, hashPin, issue, lockMinutes, read, verifyPin } from './auth.js'
+import { romanize } from './romanize.js'
 import { PHASES, db, getPhase, roster, type Phase } from './db.js'
 import { makeCycle } from './matching.js'
-import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanAbsent, cleanParty, cleanSurvey, cleanReport, cleanWish, surveyDone, today, type Guess, type Report, type Survey } from './rules.js'
+import { HINT_DAYS, LAST_DAY, MAX_ASKS, REVEAL_DAY, SURVEY, WISH, WISH_DAY, cleanGuess, cleanLetter, cleanLine, cleanAbsent, cleanEnglish, cleanParty, cleanSurvey, cleanReport, cleanWish, surveyDone, today, type Guess, type Report, type Survey } from './rules.js'
 
 type Me = { id: number; name: string; admin: boolean }
 type Env = { Variables: { me: Me } }
@@ -37,6 +38,11 @@ async function getAbsent() {
   const [r] = await q<{ value: string }>(`select value from settings where key = 'absent'`)
   return cleanAbsent(r ? JSON.parse(r.value) : null)
 }
+async function getEnglish() {
+  const q = await db()
+  const [r] = await q<{ value: string }>(`select value from settings where key = 'english'`)
+  return cleanEnglish(r ? JSON.parse(r.value) : null)
+}
 const isAdmin = (name: string) => !!process.env.ADMIN_NAME && name === process.env.ADMIN_NAME.trim()
 
 type Player = { id: number; name: string; wish: string[] | null; hints: string[]; guess: Guess | null; survey: Survey | null; opened: boolean; pin: boolean; photo: boolean; letter: boolean; report: Report | null; nick: string | null }
@@ -51,7 +57,10 @@ async function players(): Promise<(Player & { no: number })[]> {
 }
 
 // ── 로그인 ──────────────────────────────────────────────
-app.get('/players', async (c) => c.json((await players()).map((p) => ({ id: p.id, name: p.name, nick: p.nick, no: p.no, hasPin: p.pin }))))
+app.get('/players', async (c) => {
+  const [all, en] = await Promise.all([players(), getEnglish()])
+  return c.json(all.map((p) => ({ id: p.id, name: p.name, en: en[p.id] || romanize(p.name), nick: p.nick, no: p.no, hasPin: p.pin })))
+})
 
 const login = (c: Context, id: number, v: number) =>
   setCookie(c, COOKIE, issue(id, v), { httpOnly: true, sameSite: 'Lax', secure: !!process.env.VERCEL, path: '/', maxAge: MAX_AGE_SEC })
@@ -327,12 +336,12 @@ app.get('/reveal', async (c) => {
 /** 친구가 한 명이라도 비번을 정했으면 진짜 내용이 있다고 보고 전체 초기화를 막는다 */
 const friendsIn = (all: Player[]) => all.some((p) => p.pin && !isAdmin(p.name))
 app.get('/admin', async (c) => {
-  const all = await players()
+  const all = await players(), en = await getEnglish()
   return c.json({
     party: await getParty(), absent: await getAbsent(),
     phase: await getPhase(), today: today(), canReset: !friendsIn(all),
     ready: all.every((p) => p.wish?.[0]),
-    people: all.map((p) => ({ id: p.id, name: p.name, pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, report: filled(p.report), survey: surveyDone(p.survey), photo: p.photo })),
+    people: all.map((p) => ({ id: p.id, name: p.name, en: en[p.id] || romanize(p.name), pin: p.pin, wish: !!p.wish?.[0], opened: p.opened, hints: p.hints.filter(Boolean).length, guess: p.guess != null, letter: p.letter, report: filled(p.report), survey: surveyDone(p.survey), photo: p.photo })),
   })
 })
 app.post('/admin/phase', async (c) => {
@@ -367,6 +376,12 @@ app.put('/admin/absent', async (c) => {
   const q = await db()
   await q(`insert into settings (key, value) values ('absent', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify(absent)])
   return c.json({ absent })
+})
+app.put('/admin/english', async (c) => {
+  const english = cleanEnglish(await body(c))
+  const q = await db()
+  await q(`insert into settings (key, value) values ('english', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify(english)])
+  return c.json({ english })
 })
 app.post('/admin/reset-pin', async (c) => {
   const { id } = await body(c)

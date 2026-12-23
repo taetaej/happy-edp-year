@@ -7,6 +7,7 @@ process.env.ADMIN_NAME = '나무'
 process.env.EDP_TODAY = '2026-12-26'
 delete process.env.DATABASE_URL
 const { app } = await import('./app.js')
+const { romanize } = await import('./romanize.js')
 const { makeCycle } = await import('./matching.js')
 
 type Who = { id: number; name: string; cookie: string }
@@ -70,6 +71,18 @@ describe('처음부터 끝까지', () => {
     expect((await call(admin(), '/admin/absent', 'PUT', p)).s).toBe(200)
     for (const w of who) expect((await call(w, '/me')).j.absent).toEqual(p)
     expect((await call(null, '/players')).text).not.toContain('아무개')
+  })
+
+  it('봉투의 영어 이름은 자동으로 붙고 운영자만 고친다', async () => {
+    expect(['홍길동', '김하늘', '유준수', '박이솔', '조하늘', 'Mia'].map(romanize)).toEqual(['Hong Gildong', 'Kim Haneul', 'Yoo Joonsu', 'Park Isol', 'Jo Haneul', 'Mia'])
+    const id = who[0].id, en = async () => (await call(null, '/players')).j.find((p: any) => p.id === id).en
+    const auto = await en()
+    expect(auto).toMatch(/^[A-Z][A-Za-z ]+$/)
+    for (const w of who.filter((x) => x !== admin())) expect((await call(w, '/admin/english', 'PUT', { [id]: 'Nope' })).s).toBe(403)
+    expect((await call(admin(), '/admin/english', 'PUT', { [id]: ' Ba  Dah ' })).s).toBe(200)
+    expect(await en()).toBe('Ba Dah')
+    await call(admin(), '/admin/english', 'PUT', { [id]: '' })
+    expect(await en()).toBe(auto)
   })
 
   it('파티 시간과 장소는 운영자만 적고 모두가 본다', async () => {

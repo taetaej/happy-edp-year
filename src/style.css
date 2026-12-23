@@ -226,7 +226,7 @@ h1 span,[data-pop] span{display:block;width:max-content;padding-right:.1em;white
 .todo .now b{color:var(--ink)}.todo em{font-size:12px}
 /* 디저트 그림 */
 .art{position:absolute;display:block;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 8px 9px #0a386880)}
-.art.slice{background-image:url(/gem/slice.webp);width:41cqw;aspect-ratio:700/957;right:-10px;top:24px}
+.art.slice{background-image:url(/gem/piece.webp);width:59cqw;aspect-ratio:900/1323;right:-5cqw;top:4px}
 .art.cup{background-image:url(/gem/cup.webp);width:112px;aspect-ratio:540/668;right:14px;top:14px}
 .art.jelly{background-image:url(/gem/jelly.webp);width:158px;aspect-ratio:600/438;right:8px;top:18px}
 .art.cake{background-image:url(/gem/cake.webp);width:40cqw;aspect-ratio:640/810;right:4px;top:14px}
@@ -254,9 +254,9 @@ h1 span,[data-pop] span{display:block;width:max-content;padding-right:.1em;white
 .note,.cr{color:#fff;opacity:.92}.slip .note{color:inherit}
 .miss{margin-top:26px;background:linear-gradient(170deg,#ffe3f0,#fbb9da);padding-right:112px}.miss p{margin:4px 0 0}.miss b{font-size:15px}.miss .art{width:92px;right:12px;top:-14px;transform:rotate(9deg)}
 .cr{margin:30px 0 0;text-align:center;font-size:11.5px}
-.scroll .art.slice{right:6px;width:38cqw}
+.scroll .art.slice{right:-2cqw;width:46cqw}
 /* 낮은 화면 (작은 휴대폰, 카톡 안에서 열 때) */
-@media(max-height:710px){header{padding-top:16px}h1{font-size:19cqw}#head .art.slice{width:33cqw;right:6px;top:12px}.row{margin-top:4px}}
+@media(max-height:710px){header{padding-top:16px}h1{font-size:19cqw}#head .art.slice{width:48cqw;right:-4cqw;top:0}.row{margin-top:4px}}
 @media(max-width:380px){.to.long{font-size:14.5px}}
 b,h2:not([data-pop]),h3{letter-spacing:-.03em}
 
@@ -284,3 +284,8 @@ b,h2:not([data-pop]),h3{letter-spacing:-.03em}
 #intro .fl:nth-of-type(2) img{animation-duration:1.15s}#intro .fl:nth-of-type(3) img{animation-duration:1.8s}
 #intro.c1 .fl:nth-of-type(1),#intro.c2 .fl:nth-of-type(2),#intro.c3 .fl:nth-of-type(3){opacity:1;transform:none}
 @keyframes flick{0%{transform:rotate(-2.5deg) scaleY(.96)}35%{transform:rotate(1.5deg) scaleY(1.05)}65%{transform:rotate(-1deg) scale(.97,1)}100%{transform:rotate(2.5deg) scaleY(1.03)}}
+
+/* ── 봉투의 영어 이름 ── */
+.to .en{font:italic 400 25px/1 var(--pop);letter-spacing:-.01em;white-space:nowrap}.to{top:11px;align-items:baseline}.to .rn{font-size:11.5px;margin-left:-2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eng{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px}
+.on .to{transform:translateY(calc(var(--h)*.3)) scale(1.25)}.on .to .rn{position:absolute;left:36px;top:33px;max-width:46cqw}

@@ -1,5 +1,5 @@
 import { $, api, dday, envBack, esc, toast, wait, whenLoggedOut } from './ui.js'
-import { S, call, refresh, withReal } from './state.js'
+import { S, call, refresh } from './state.js'
 import { askNick } from './nick.js'
 import { snow } from './snow.js'
 import { remember } from './intro.js'
@@ -130,7 +130,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && !busy) reset()
 })
 
-const label = (p) => `<span class="to${p.nick?.length > 5 ? ' long' : ''}"><i>TO.</i><span>${withReal(p.nick, p.name)}</span></span>`
+const label = (p) => `<span class="to"><i>TO.</i><span class="en">${esc(p.en)}</span>${p.nick ? `<small class="rn">${esc(p.nick)}</small>` : ''}</span>`
 async function door() {
   try {
     people = await api('/players')

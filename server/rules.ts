@@ -57,6 +57,11 @@ export function cleanAbsent(v: unknown): Absent {
   return { name: one(o.name, 10), text: multi(o.text, 200) }
 }
 
+/** 봉투에 쓰는 영어 이름을 운영자가 고친 것. 비우면 자동 표기로 돌아간다 */
+export function cleanEnglish(v: unknown): Record<string, string> {
+  return Object.fromEntries(Object.entries(obj(v)).filter(([k]) => /^\d{1,9}$/.test(k)).slice(0, 30).map(([k, t]) => [k, one(t, 24)]).filter(([, t]) => t))
+}
+
 export type Guess = { suspect: number | null; conf: number; why: string; to: string }
 export function cleanGuess(v: unknown, others: readonly number[]): Guess {
   const o = obj(v)
